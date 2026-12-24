@@ -2,7 +2,13 @@
 
 I wanted to try [NVIDIA NOCA](https://github.com/NVIDIA/NOCA) on my Fedora KDE laptop without switching from Wayland to X11. My first goal was pretty simple. Can I get a screenshot, move my actual cursor and type into a field?
 
-I built a local dashboard so I could test each part separately. It shows what the desktop offers, what I approved and what actually worked.
+## The problem I ran into
+
+[NOCA’s Linux controller](https://github.com/NVIDIA/NOCA/blob/0807956d52a0da2664259973ceb5d1e9122dd00f/controllers/computer_controller/platforms/linux/x11.py) uses X11 to capture the screen and send mouse and keyboard input. On KDE Wayland, it stops before trying any of that. Even when XWayland is running, it can’t give NOCA control over the whole desktop.
+
+I built this bridge so I could stay on Wayland and figure out exactly where things break. I can check what KDE supports, approve one monitor, see a live preview and test the cursor separately. I’m still working on reliable typing and full agent control.
+
+**If this helped you figure out what works on your desktop, please [give the repo a star ⭐](https://github.com/parag25354/noca-linux-bridge).**
 
 **[Setup](docs/START-HERE.md) · [Test results](docs/MATRIX.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [How it works](docs/ARCHITECTURE.md)**
 
