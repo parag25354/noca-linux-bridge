@@ -10,3 +10,28 @@ Readiness requires cursor position, preflight, input, desktop identity and
 semantic workers. Portal grants alone cannot establish readiness. External
 PRs are closed by upstream policy. Next step is an opt-in factory and a
 session-scoped portal adapter. No publication or host installation.
+
+## 2 • Controller and engine
+
+`git apply --check patches/0001-portal.patch` from a separate clean clone
+(using the absolute patch filename) passed. Applied only there. Added the
+opt-in capture factory, portal and PipeWire session, geometry mapper,
+disposable fixture and prompt-free doctor. Fedora 44 KDE Wayland read-only
+probe found KWin, ScreenCast v5 and RemoteDesktop v2 with monitor,
+embedded cursor and both devices offered. No grant was requested.
+
+With the test venv active and the clean clone's controllers and bridge root
+on PYTHONPATH, ran these commands from the bridge root.
+
+- `python -m unittest discover -s tests` passed 20 cases, including simulated
+  controller dispatch and actual GStreamer sample decoding.
+- `python -m pytest -q -p no:cacheprovider "$NOCA"/controllers/computer_controller/tests/{test_linux_visual_adapter,test_visual_pipeline_smoke,test_visual_transforms,test_physical_input_authority}.py`
+  passed 115 tests and 116 subtests. One pytest dependency deprecation.
+- `env -u DISPLAY -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS python -c 'from noca_bridge.isolated import isolated; print(isolated())'`
+  passed on a private Fedora Xvfb display with real XTest and real NOCA adapter.
+  The test used a workspace Xvfb binary and Qt virtual environment.
+- Broad HTTP run stalled after 74 progress dots. Investigate separately.
+  Python 3.14 needed newer Pydantic than the upstream test pin.
+
+Next is desktop UI and package lifecycle tests. Hardware grants and agent
+readiness remain open. No agent, service or model started.

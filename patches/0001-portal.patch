@@ -1,0 +1,44 @@
+diff --git a/controllers/computer_controller/core/lifespan.py b/controllers/computer_controller/core/lifespan.py
+index b1dd817..3110587 100644
+--- a/controllers/computer_controller/core/lifespan.py
++++ b/controllers/computer_controller/core/lifespan.py
+@@ -224,17 +224,29 @@ async def lifespan(app: FastAPI):
+         )
+         from computer_controller.platforms.linux.x11 import X11VisualNative
+ 
+-        native = X11VisualNative()
+-        if config.linux_visual_successor_delay_ms:
+-            watch_repaint = partial(
+-                native.watch_repaint,
+-                limit_ms=config.linux_visual_successor_delay_ms,
++        # Modified by noca-linux-bridge. Consent is opt-in on Wayland.
++        import os
++
++        if os.environ.get("NOCA_LINUX_BRIDGE") == "portal" and (
++            os.environ.get("WAYLAND_DISPLAY")
++            or os.environ.get("XDG_SESSION_TYPE") == "wayland"
++        ):
++            from noca_bridge.controller import approved_adapter
++
++            visual_adapter = approved_adapter()
++            visual_provider = "linux-portal"
++        else:
++            native = X11VisualNative()
++            if config.linux_visual_successor_delay_ms:
++                watch_repaint = partial(
++                    native.watch_repaint,
++                    limit_ms=config.linux_visual_successor_delay_ms,
++                )
++            visual_adapter = LinuxVisualAdapter(
++                native=native,
++                scheduler=scheduler,
+             )
+-        visual_adapter = LinuxVisualAdapter(
+-            native=native,
+-            scheduler=scheduler,
+-        )
+-        visual_provider = LINUX_PROVIDER
++            visual_provider = LINUX_PROVIDER
+         visual_platform = AdapterPlatform.LINUX
+         visual_valid_keys = _LINUX_VISUAL_KEYS
+         visual_key_aliases = _COMMON_VISUAL_KEY_ALIASES
