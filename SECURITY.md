@@ -36,3 +36,23 @@ For NOCA itself use [NVIDIA's private process](https://github.com/NVIDIA/NOCA/bl
 Keep credentials, identifiers, screen data and exploit details out of public
 issues. Package checksums detect file changes. Authenticating a publisher
 requires independently trusted release metadata. These local builds are unsigned.
+
+
+## Loopback browser mode
+
+The optional web server binds only to 127.0.0.1. Every action requires a
+same-origin JSON request, the exact server Host and an in-memory tab key.
+Each page generates a new random key. Only the sharing page can read its
+frames. Closing that tab asks for immediate cleanup. Loss of its heartbeat
+also cancels an outstanding request or stream after 12 seconds, plus any
+pending native call timeout. A suspended browser may need to reconnect.
+The system sharing indicator remains an independent way to stop a grant.
+Desktop consent is renewed on each connection. Screen-only is the default.
+
+The server has no endpoint for direct desktop clicks, shell commands or
+keyboard text. The private fixture uses the fixed phrase on a fresh Xvfb
+display. The latest JPEG and redacted history stay in RAM. HTTP responses
+disable storage. The browser creates no restore token. Use this feature
+in a trusted local account. Other processes on the host can reach the port,
+read setup and request a system prompt. Do not forward the port or use it
+behind a proxy. Ctrl+C in the launching terminal ends the local server.

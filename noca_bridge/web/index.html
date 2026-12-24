@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/app.css">
+  <title>NOCA Bridge · Desktop control</title>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a href="#control" class="brand"><img alt="" src="/mark.svg" width="36" height="36">NOCA Bridge</a>
+  <nav aria-label="Workspace">
+    <a href="#control"><i data-icon="grid"></i>Control</a>
+    <a href="#diagnostics"><i data-icon="pulse"></i>Diagnostics</a>
+    <a href="#activity"><i data-icon="history"></i>Activity</a>
+  </nav>
+  <div class="tools"><span id="server" class="local"><span class="dot"></span><span id="local">Local server</span></span>
+  <button class="icon" id="theme" aria-label="Use dark theme" title="Use dark theme"><i data-icon="moon"></i></button></div>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <div><h1 id="title">Desktop control</h1><div id="system">Checking your desktop…</div></div>
+    <button class="btn" id="check"><i data-icon="refresh"></i>Check setup</button>
+  </div>
+  <div id="alert" role="alert" hidden></div>
+  <section id="control" aria-label="Control">
+    <div class="workspace">
+      <div class="monitor" id="monitor">
+        <div id="canvas">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <img id="frame" alt="Approved monitor preview" hidden>
+          <div class="topline"><span class="flag" id="flag"><span class="dot"></span><span id="phase">Disconnected</span></span>
+          <button id="expand" class="icon" aria-label="Expand preview" title="Expand preview"><i data-icon="expand"></i></button></div>
+          <div class="empty" id="empty">
+            <div class="monitorIcon"><i data-icon="monitor"></i></div>
+            <h2 id="screenTitle">No monitor connected</h2>
+            <p id="screenHint">Connect to choose a monitor for preview.</p>
+          </div>
+        </div>
+        <div class="readout">
+          <span><i data-icon="resolution"></i><span id="resolution">— × —</span></span>
+          <span><i data-icon="clock"></i><span id="duration">00:00:00</span></span>
+          <button class="subtle" id="reconnect" disabled><i data-icon="reconnect"></i>Reconnect</button>
+        </div>
+      </div>
+      <section class="panel controls">
+        <div class="sectionHead"><i data-icon="sliders"></i><h2>Session controls</h2></div>
+        <fieldset id="mode">
+          <legend>Access mode</legend>
+          <label><i data-icon="screen"></i><span><b>Screen only</b><small>Preview one approved monitor</small></span><input type="radio" name="mode" value="capture" checked></label>
+          <label><i data-icon="devices"></i><span><b>Screen + devices</b><small>Check mouse and keyboard grants</small></span><input type="radio" name="mode" value="devices"></label>
+        </fieldset>
+        <div class="actions">
+          <button class="btn primary" id="connect"><i data-icon="plug"></i><span>Connect</span></button>
+          <button class="btn" id="stop" disabled><i data-icon="stop"></i>Stop</button>
+        </div>
+        <div class="grants">
+          <div><i data-icon="monitor"></i>Screen <span id="screenGrant">Off</span></div>
+          <div><i data-icon="mouse"></i>Mouse <span id="pointerGrant">Off</span></div>
+          <div><i data-icon="keyboard"></i>Keyboard <span id="keyGrant">Off</span></div>
+        </div>
+      </section>
+    </div>
+    <section class="panel private">
+      <div class="tile"><i data-icon="test"></i></div>
+      <div class="testDesc"><h2>Private input test</h2>
+        <p id="testHint">NOCA clicks once and types “noca” on a separate virtual desktop.</p>
+      </div>
+      <button id="test" class="btn"><i data-icon="play"></i><span>Run test</span></button>
+    </section>
+    <section class="panel recent">
+      <div class="sectionHead"><i data-icon="history"></i><h2>Recent activity</h2><a href="#activity">View all</a></div>
+      <ul id="recent"></ul>
+    </section>
+  </section>
+  <section id="diagnostics" hidden>
+    <section class="panel details">
+      <div class="sectionHead"><h2>Setup report</h2><button class="btn" id="copy"><i data-icon="copy"></i>Copy diagnostics</button></div>
+      <p id="next"></p><div id="report"></div>
+      <details><summary>Installation guide</summary><p>Review these suggested packages for your distribution. Install only the ones you need.</p><pre id="install"></pre>
+        <p>The private test also needs Xvfb, Qt 6, Python Xlib and the pinned NOCA controller.</p>
+      </details>
+    </section>
+  </section>
+  <section id="activity" hidden>
+    <section class="panel details"><div class="sectionHead"><h2>Session activity</h2></div>
+      <p>The last 50 events from this server run. Timestamps use your desktop clock.</p>
+      <ul id="events"></ul>
+    </section>
+  </section>
+  <footer><span><i data-icon="lock"></i>Local only <span id="address"></span></span><span id="version"></span></footer>
+  <div role="status" id="notice" hidden></div>
+</main>
+</body>
+</html>

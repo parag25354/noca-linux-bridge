@@ -21,9 +21,14 @@ def main():
     connect.add_argument("--once", action="store_true", help="disconnect after one fresh frame")
     test = cmd.add_parser("test", help="run an isolated controller check")
     test.add_argument("--wayland-vm", action="store_true", help="interactive, disposable VM only")
+    web = cmd.add_parser("web", help="run the private browser dashboard on localhost")
+    web.add_argument("--port", type=int, default=8765, help="loopback TCP port (0 selects a free port)")
     args = parser.parse_args()
     try:
-        if args.action == "doctor":
+        if args.action == "web":
+            from .web import serve
+            serve(args.port)
+        elif args.action == "doctor":
             data = diagnose()
             print(json.dumps(data, indent=2) if args.json else
                   "\n".join(f"{k.replace('_', ' ').capitalize():22} {v}" for k, v in data.items()))

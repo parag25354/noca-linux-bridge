@@ -131,3 +131,26 @@ Prove an approved PipeWire frame, the one-click fixture, revocation and
 layout change. Then test Arch KDE. Check the desktop matrix and full
 controller health before attempting provisioning. Resolve the AppStream
 homepage when a repository URL is approved. Publication awaits owner consent.
+
+
+## 8 • Local browser controls
+
+Added `./noca-linux-bridge web --port 8765` and browser resources to the
+Python and native package layouts. Default access is capture only. Stop
+clears the preview, invalidates the session and closes the system grant.
+A single tab owns its in-memory preview. Real input remains in Xvfb.
+
+- `PYTHONPATH="$PWD:$NOCA/controllers" python -m unittest discover -s tests`
+  passed all 30 tests with loopback sockets available. The six HTTP cases
+  use an isolated loopback port, a fake display and two tab identities.
+- Exercised the browser at 1440 and 390 pixels in headless Chrome. Opened
+  Diagnostics, Activity and Control, changed theme and repeated setup.
+  The local Fedora desktop exposed KWin, Wayland and both portal interfaces.
+- Used the browser Run test button with the pinned source adapter and a
+  private Xvfb server. Passed one click and verified text. A synthetic monitor
+  exercised preview, second-tab isolation, Stop, Reconnect and tab close.
+- Hardware approval remains with the person at the desktop. Next check is
+  Screen only, Connect, approve one monitor, inspect the preview and Stop.
+  The live graphical desktop has received no automated input from this work.
+  The existing 0.1.0 native builds predate this browser update. Use the
+  source dashboard for the new command.

@@ -7,6 +7,25 @@ Test the real NOCA visual adapter on a private display without an AI model.
 This version provides an experimental Wayland capture adapter. The patched
 controller keeps its readiness gate closed for unattended Wayland control.
 
+## Browser dashboard
+
+Run `./noca-linux-bridge web` from the source folder and open
+[Desktop control](http://127.0.0.1:8765/). The server runs in your desktop
+session. Keep that terminal open. Choose `web --port 0` for a free port.
+
+- **Check setup** reads your desktop and portal capabilities.
+- **Screen only** asks KDE to share one monitor when you press **Connect**.
+  The preview stays in the connecting tab. Select a different monitor from
+  the dashboard if you have one, to avoid showing the page inside itself.
+- **Screen + devices** checks the grants KDE returns for mouse and keyboard.
+  The browser controls sharing. Only the isolated test issues input.
+- **Stop** clears the preview and ends the grant. **Reconnect** opens a new
+  chooser. Refreshing the page or closing the tab ends its preview.
+- **Run test** launches the one-click and typing proof on an isolated Xvfb
+  desktop. It needs the [controller setup](docs/INSTALL.md#controller-test).
+- **Diagnostics** shows the available features. **Activity** lists the
+  50 most recent results in memory. Press Ctrl+C in the terminal to quit.
+
 ## Start here
 
 1. Download the source ZIP and extract it. Open a terminal in the extracted folder.
