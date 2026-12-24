@@ -1,35 +1,35 @@
 # NOCA Linux Bridge
 
-I wanted to try [NVIDIA NOCA](https://github.com/NVIDIA/NOCA) on my Fedora KDE laptop without switching from Wayland to X11. My first goal was pretty simple. Can I get a screenshot, move my actual cursor and type into a field?
+A local dashboard for checking screen capture, mouse and keyboard access on Linux with [NVIDIA NOCA](https://github.com/NVIDIA/NOCA).
 
-## The problem I ran into
+## Why I built it
 
-[NOCA’s Linux controller](https://github.com/NVIDIA/NOCA/blob/0807956d52a0da2664259973ceb5d1e9122dd00f/controllers/computer_controller/platforms/linux/x11.py) uses X11 to capture the screen and send mouse and keyboard input. On KDE Wayland, it stops before trying any of that. Even when XWayland is running, it can’t give NOCA control over the whole desktop.
+[NOCA’s Linux controller](https://github.com/NVIDIA/NOCA/blob/0807956d52a0da2664259973ceb5d1e9122dd00f/controllers/computer_controller/platforms/linux/x11.py) uses X11 for screen capture and input. On my Fedora KDE laptop, the controller rejected the Wayland session before it could capture a frame. XWayland only covers X11 applications.
 
-I built this bridge so I could stay on Wayland and figure out exactly where things break. I can check what KDE supports, approve one monitor, see a live preview and test the cursor separately. I’m still working on reliable typing and full agent control.
+I built the bridge to test each step independently on Wayland. It checks which permissions the desktop offers, previews one approved monitor and runs a separate input test on an isolated X11 display.
 
-**If this helped you figure out what works on your desktop, please [give the repo a star ⭐](https://github.com/parag25354/noca-linux-bridge).**
+⭐ [Star the repo](https://github.com/parag25354/noca-linux-bridge) if you find it useful.
 
 **[Setup](docs/START-HERE.md) · [Test results](docs/MATRIX.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [How it works](docs/ARCHITECTURE.md)**
 
 ![Black NOCA Bridge dashboard with screen sharing off, session controls and a private input test](docs/images/dashboard.webp)
 
-*I used a simulated desktop for this preview. Sharing starts only after you choose a monitor in the system dialog.*
+*Simulated preview. Sharing requires approval in the system dialog.*
 
-## What worked on my setup
+## Test results
 
 | Test | What happened |
 | --- | --- |
-| Fedora KDE · Wayland | I got a live frame through PipeWire. KDE accepted a cursor move and a click on the Brave panel icon. |
+| Fedora KDE · Wayland | PipeWire delivered a live frame. KDE accepted a cursor move and a click on the Brave panel icon. |
 | Brave form · Wayland | The address check failed after the click. The bridge stopped before typing anything. |
 | Isolated X11 · Xvfb | NOCA clicked once, typed `noca` and verified the result in a new screenshot. |
 | Full Wayland agent run | Still open. The controller needs more information about the cursor and the focused window. |
 
-I’m still testing this. [See the full desktop matrix](docs/MATRIX.md) for the difference between hardware checks and simulated tests.
+[See the full desktop matrix](docs/MATRIX.md) for the difference between hardware checks and simulated tests.
 
-## Run it like a notebook
+## Quick start
 
-Open a terminal in your Linux desktop session. You’ll need Git and Python 3.11 or newer. For the first run, I use these commands.
+Open a terminal in your Linux desktop session. You’ll need Git and Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/parag25354/noca-linux-bridge.git
@@ -48,7 +48,7 @@ ln -s "$PWD/noca-bridge" "$HOME/.local/bin/noca-bridge"
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-After that, I just run:
+Launch from any directory with:
 
 ```bash
 noca-bridge
@@ -56,14 +56,14 @@ noca-bridge
 
 The dashboard starts in black. Use the sun icon to switch to light mode. The server listens on this computer only. If port 8765 is busy, the launcher picks a free port. Use [the install guide](docs/INSTALL.md) for Fedora, Arch, Debian and Ubuntu dependencies.
 
-## What I’d try first
+## First desktop checks
 
 1. **Check setup.** On KDE, look for Wayland, KWin, ScreenCast and PipeWire. This step reads capabilities without asking to share.
 2. **Screen only → Connect.** Close any private windows first. Pick one monitor in the system dialog. Check that the preview and resolution look right, then press **Stop**.
 3. **Private input test → Run test.** Set up the [pinned controller and Xvfb](docs/INSTALL.md#controller-test) first. The click and typing happen inside a disposable desktop.
 4. **Screen + devices.** Check the mouse and keyboard grants separately. The separate cursor check moves the pointer once and ends sharing.
 
-I run the dashboard and tests without an API key or a model. I used ChatGPT and LM Studio with Qwen and several other models to help me build and debug this project. For a full agent task, see [NOCA setup](docs/NOCA.md).
+The dashboard and local tests run without a model or API key. For a full agent task, see [NOCA setup](docs/NOCA.md).
 
 ## Try the real KDE cursor on the Brave demo
 
@@ -95,6 +95,8 @@ Use **Stop** or KDE’s sharing indicator to cancel. Review any partial input be
 </details>
 
 ## Project notes
+
+I used ChatGPT and LM Studio with Qwen and other models to help build and debug this project.
 
 - [How I install, test and update it](docs/START-HERE.md) · [Build packages](docs/DISTRIBUTION.md)
 - [Test another desktop](docs/TESTING.md) · [Report a result](CONTRIBUTING.md) · [Work in progress](STATUS.md)
