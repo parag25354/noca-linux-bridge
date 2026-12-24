@@ -50,3 +50,23 @@ With local sockets available the four preceding upstream modules plus
 
 First RPM run used the system temporary path, which was read-only in the
 builder. Redirected rpmbuild temporary files into the disposable build tree.
+
+## 4 • Consent, integration and packaging
+
+Typed mock requests cover cancellation at each step, actual device masks,
+capture-only sharing, combined calls and revocation. `python -m unittest
+discover -s tests` passed 23 checks. `PYTHONPATH=. python tests/gui_smoke.py`
+passed offscreen. Added a pure-Wayland scheduler key. `python tests/startup.py`
+passed with patched NOCA, a mock grant, no DISPLAY and a private HOME. Startup,
+restricted readiness and shutdown verified. No active desktop was shared.
+
+Downloaded the official Linux v0.0.2 CLI and controller archives to scratch.
+Compared both SHA-256 values with GitHub release metadata. Ran `noca version`,
+`noca vm add local --help` and `bash -n noca-host-setup.sh`. All passed.
+Registration needs an isolated provisionable target. See docs/NOCA.md.
+
+Initial native packages built using workspace tools. Rootless rpm --root
+required chroot, so a private database with a relocated /usr was used.
+The unprivileged Debian fixture needed fakeroot. The first Arch job used
+Fedora makepkg's gzip convention. Rebuild with Arch's zstd convention,
+test the package databases, refresh checksums and check the release tree.

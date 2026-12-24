@@ -46,6 +46,8 @@ running an autonomous agent. See [verified results](docs/MATRIX.md).
 - [Troubleshooting](docs/TROUBLESHOOTING.md) · [Security](SECURITY.md)
 - [Contributing](CONTRIBUTING.md) · [Status](STATUS.md) · [NVIDIA draft](docs/UPSTREAM-PR.md)
 
+See [agent prerequisites](docs/NOCA.md) and [package decisions](docs/DISTRIBUTION.md).
+
 Independent Apache-2.0 project. NVIDIA names belong to their owners.
 The patch targets the revision in [UPSTREAM](UPSTREAM).
 See [NVIDIA/NOCA](https://github.com/NVIDIA/NOCA) and

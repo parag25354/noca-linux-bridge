@@ -42,3 +42,20 @@ index b1dd817..3110587 100644
          visual_platform = AdapterPlatform.LINUX
          visual_valid_keys = _LINUX_VISUAL_KEYS
          visual_key_aliases = _COMMON_VISUAL_KEY_ALIASES
+diff --git a/controllers/computer_controller/core/physical_input.py b/controllers/computer_controller/core/physical_input.py
+index b098379..4c5e67e 100644
+--- a/controllers/computer_controller/core/physical_input.py
++++ b/controllers/computer_controller/core/physical_input.py
+@@ -169,6 +169,12 @@ def resolve_desktop_resource_key(
+     effective_env = os.environ if env is None else env
+ 
+     if system == "Linux":
++        # Modified by noca-linux-bridge. Keep pure Wayland desktops identifiable.
++        if effective_env.get("NOCA_LINUX_BRIDGE") == "portal":
++            socket_name = effective_env.get("WAYLAND_DISPLAY", "").strip()
++            if socket_name:
++                return canonical_desktop_resource_key(f"wayland:{socket_name}")
++
+         display = effective_env.get("DISPLAY", "").strip()
+         if not display:
+             return None

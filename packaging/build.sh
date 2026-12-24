@@ -34,7 +34,7 @@ for format in "${@:-source}"; do
         *) exit 2 ;;
     esac
 done
-(cd "$out" && sha256sum "$base"*.{zip,tar.gz} PKGBUILD >SHA256SUMS)
+(cd "$out" && sha256sum "$base.zip" "$base.tar.gz" PKGBUILD >SHA256SUMS)
 for file in "$out"/*.rpm "$out"/*.deb "$out"/*.pkg.tar.*; do
     if [[ -f "$file" ]]; then
         (cd "$out" && sha256sum "${file##*/}" >>SHA256SUMS)

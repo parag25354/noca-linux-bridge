@@ -36,10 +36,13 @@ class FixtureInput:
         self.bridge = bridge
         self.guard = guard
         self.adapter = None
+        self.target = None
 
     def emit(self, lease, trace, kind, value):
         if not self.guard(kind):
             raise Blocked("Fixture lost focus or moved.")
+        if kind == "click" and value != self.target:
+            raise Blocked("The target has changed.")
         with lease.native_dispatch():
             trace.begin("portal")
             def checkpoint():
@@ -97,6 +100,8 @@ def exercise(check, guard, bridge=None):
                                        status="passed", safe_details={"focus_root_id": root})
 
         x, y = observe(0)
+        if bridge:
+            executor.target = (x, y)
         if not guard("click"):
             raise Blocked("Button unavailable.")
         result = adapter.dispatch_pointer(validated(a.AdapterPointerRequest,

@@ -1,7 +1,6 @@
 """Render an ephemeral visual challenge. No images or entered text go to disk."""
 import os
 import secrets
-import sys
 import time
 
 
@@ -9,11 +8,11 @@ def main(wayland_vm=False):
     if not wayland_vm and (os.environ.get("BRIDGE_CHILD") != str(os.getppid()) or os.getenv("WAYLAND_DISPLAY")):
         raise SystemExit("Run the isolated test command.")
     print("imports", flush=True)
-    from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QLineEdit, QLabel
     from .harness import exercise
     app = QApplication([])
     connection = None
+    dimensions = (960, 720)
     if wayland_vm:
         from PySide6.QtWidgets import QMessageBox
         from threading import Event
@@ -32,12 +31,14 @@ def main(wayland_vm=False):
         screen = app.primaryScreen()
         for signal in (screen.geometryChanged, screen.orientationChanged, screen.logicalDotsPerInchChanged):
             signal.connect(lambda *_: connection.io.invalidate())
-        if connection.io.display.size != (960, 720) or connection.io.display.origin != (0, 0):
+        dimensions = (screen.size().width(), screen.size().height())
+        if (connection.io.display.size != dimensions or connection.io.display.origin != (0, 0)
+                or screen.devicePixelRatio() != 1 or dimensions[0] < 960 or dimensions[1] < 720):
             connection.stop()
-            raise Blocked("Set the VM to one 960 × 720 monitor at 100% scale.")
+            raise Blocked("Set the VM to one monitor of at least 960 × 720 at 100% scale.")
     print("window", flush=True)
     window = QWidget()
-    window.resize(960, 720)
+    window.resize(*dimensions)
     from PySide6.QtGui import QShortcut, QKeySequence
     def cancel():
         if connection:
@@ -95,7 +96,7 @@ def main(wayland_vm=False):
 
     def check(frame, stage):
         pump()
-        if frame.size != (960, 720) or clicks != min(stage, 1) or not window.isActiveWindow():
+        if frame.size != dimensions or clicks != min(stage, 1) or not window.isActiveWindow():
             return None
         if not all(max(abs(a - b) for a, b in zip(frame.getpixel((336 + i * 40, 215)),
                                                        (byte, stage * 70, 133))) <= 6

@@ -1,0 +1,48 @@
+name: Linux bridge
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install local test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi python3-pil python3-gst-1.0 gir1.2-gst-plugins-base-1.0 gstreamer1.0-plugins-base gstreamer1.0-pipewire
+      - run: /usr/bin/python3 -m unittest discover -s tests
+      - name: Verify metadata and staged launcher
+        run: |
+          desktop-file-validate data/*.desktop
+          sh packaging/stage.sh "$RUNNER_TEMP/stage"
+          "$RUNNER_TEMP/stage/usr/bin/noca-linux-bridge" doctor --json
+      - run: bash packaging/build.sh deb
+  controller:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare disposable controller
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-randr0 libegl1 libgl1
+          git clone -q https://github.com/NVIDIA/NOCA.git "$RUNNER_TEMP/NOCA"
+          git -C "$RUNNER_TEMP/NOCA" checkout --detach "$(cat UPSTREAM)"
+          python -m pip install -r "$RUNNER_TEMP/NOCA/controllers/computer_controller/requirements-test.txt" pytest python-xlib 'PySide6-Essentials>=6.7,<7'
+      - run: bash tests/upstream.sh "$RUNNER_TEMP/NOCA"
+      - run: PYTHONPATH=. python tests/gui_smoke.py
+      - run: PYTHONPATH="$RUNNER_TEMP/NOCA/controllers:$PWD" ./noca-linux-bridge test
+  fedora:
+    runs-on: ubuntu-24.04
+    container: fedora:44
+    steps:
+      - uses: actions/checkout@v4
+      - run: dnf -y install git python3 rpm-build gzip tar
+      - run: bash packaging/build.sh rpm
+      - run: rpm -qpl dist/*.rpm

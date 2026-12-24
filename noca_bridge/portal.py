@@ -107,14 +107,17 @@ class Portal:
             Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT |
             Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
         self.watch_lock()
+        for owner, iface, change in [
+            ("org.kde.KWin", "org.kde.KWin", "configChanged"),
+            ("org.kde.KScreen", "org.kde.KScreen", "configChanged"),
+            ("org.gnome.Mutter.DisplayConfig", "org.gnome.Mutter.DisplayConfig", "MonitorsChanged"),
+        ]:
+            self.bus.signal_subscribe(owner, iface, change, None, None, 0, self.invalidate)
         self.bus.signal_subscribe(BUS, "org.freedesktop.DBus.Properties", "PropertiesChanged",
                                   PATH, None, 0, self.invalidate)
         self.bus.signal_subscribe("org.freedesktop.DBus", "org.freedesktop.DBus",
                                   "NameOwnerChanged", "/org/freedesktop/DBus", BUS,
                                   0, self.invalidate)
-        self.bus.signal_subscribe("org.gnome.Mutter.DisplayConfig",
-                                  "org.gnome.Mutter.DisplayConfig", "MonitorsChanged",
-                                  None, None, 0, self.invalidate)
         created = self.request(self.interface, "CreateSession", ("",),
                                {"session_handle_token": V("s", token())})
         self.handle = created["session_handle"]
