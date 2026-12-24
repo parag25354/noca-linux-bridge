@@ -167,3 +167,9 @@ outside Git. Google declined API key generation. The next step is for the
 owner to review Google AI Studio and supply a key privately. No model
 received desktop content. Git has no configured remote and gh has no active
 login. The README describes private-only publication after owner review.
+
+Live Fedora KDE: Chrome reached the local page after the public shell
+navigation fix. The portal returned an approved PipeWire frame. Chrome's
+native confirmation blocked status requests and the watchdog closed the
+session. No movement was confirmed. Switched to a six-second inline
+confirmation. Reconnect manually to test movement. No action was replayed.

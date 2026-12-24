@@ -185,6 +185,8 @@ function show(data){
   $("check").lastChild.textContent=job==="check"?"Checking…":"Check setup";
   $("connect").disabled=!ready;
   $("mode").disabled=!ready;
+  $("center").disabled=busy||!online;
+  if(!active||!owner)disarm();
   $("center").hidden=!(owner&&active&&g.mouse&&job==="devices");
   $("stop").disabled=!sharing||!owner||phase==="stopping"||!online;
   $("reconnect").disabled=!online||busy||!!job;
@@ -283,11 +285,24 @@ async function action(cmd){
 }
 $("connect").onclick=$("reconnect").onclick=()=>action(document.querySelector("input:checked").value);
 $("stop").onclick=()=>action("stop");
+let armedUntil=0;
+function disarm(){
+  armedUntil=0;
+  $("center").textContent="Move cursor to center once";
+}
 $("center").onclick=()=>{
-  if(confirm("Move the pointer once to the center of the shared monitor and end sharing? No clicks or typing.")){
+  if(!state.owner || state.phase!=="live" || !state.grants.mouse)return;
+  if(performance.now()<armedUntil){
+    disarm();
+    $("center").disabled=true;
     action("center");
+    return;
   }
+  armedUntil=performance.now()+6000;
+  $("center").textContent="Confirm one move and stop sharing";
+  setTimeout(()=>{if(performance.now()>=armedUntil)disarm()},6050);
 };
+document.addEventListener("visibilitychange",()=>{if(document.hidden)disarm()});
 $("check").onclick=()=>action("check");
 $("test").onclick=()=>action("private");
 $("copy").onclick=async()=>{
