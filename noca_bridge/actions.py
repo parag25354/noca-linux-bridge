@@ -5,9 +5,13 @@ from .doctor import diagnose
 
 
 def inspect_session(stopped, mode, report, run_once=False):
-    from .portal import Portal
     if mode == "x11":
-        raise Blocked("Native X11 belongs to NOCA. Choose Test for a private X11 check.")
+        report_x = diagnose()
+        if report_x["session"] != "x11" or not all(report_x.get(k) for k in ("xtest", "xfixes", "randr")):
+            raise Blocked("Open a native X11 session with XTest, XFixes and RandR to use this check.")
+        report("X11 display reachable. XTest, XFixes and RandR present. Use NOCA’s native adapter.")
+        return
+    from .portal import Portal
     io = Portal(stopped, capture_only=mode == "capture")
     connection = Session(io)
     try:

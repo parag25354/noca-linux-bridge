@@ -70,3 +70,15 @@ required chroot, so a private database with a relocated /usr was used.
 The unprivileged Debian fixture needed fakeroot. The first Arch job used
 Fedora makepkg's gzip convention. Rebuild with Arch's zstd convention,
 test the package databases, refresh checksums and check the release tree.
+
+## 5 • Monitor scoping and release candidate
+
+Exposed screen geometry and one observe-only monitor descriptor with a random
+generation. Rejected stale display selections. Added serialized portal health
+polling to the controller. Repeated the guarded command in tests/upstream.sh
+in an empty HOME on a detached checkout. 145 upstream tests and 133 subtests
+passed, plus startup, shutdown and three controller fixture tests at this stage.
+The final suite includes one more monitor-scope test. The private Arch
+pacman database installed and removed the zstd package. RPM and DEB disposable
+databases also passed. Build metadata needs checking as the builder runs Fedora.
+Next action is final archive verification and isolated reinstallation.

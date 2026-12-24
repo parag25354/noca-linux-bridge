@@ -2,6 +2,7 @@
 <component type="desktop-application">
   <id>io.github.noca_linux_bridge.Bridge</id>
   <name>NOCA Linux Bridge</name>
+  <developer id="io.github.noca_linux_bridge"><name>NOCA Linux Bridge contributors</name></developer>
   <summary>Check desktop sharing and test NOCA in an isolated window</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>Apache-2.0</project_license>

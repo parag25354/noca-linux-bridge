@@ -42,7 +42,11 @@ def portal_properties(activate=False):
 
 def diagnose(env=None, probe=portal_properties, distro=None):
     env = os.environ if env is None else env
-    distro = distro or platform.freedesktop_os_release().get("ID", "")
+    if not distro:
+        try:
+            distro = platform.freedesktop_os_release().get("ID", "")
+        except OSError:
+            distro = "other"
     distro = distro if distro in ("fedora", "arch", "ubuntu", "debian", "linuxmint",
                                   "opensuse-tumbleweed", "opensuse-leap") else "other"
     family = {"ubuntu": "debian", "linuxmint": "debian"}.get(distro, distro.split("-")[0])
@@ -97,6 +101,8 @@ def diagnose(env=None, probe=portal_properties, distro=None):
     else:
         report["next"] = "Open a terminal in your graphical session."
     report["install"] = PACKAGES.get(family, "See docs/INSTALL.md")
+    report["test_requirements"] = ("Controller import available" if report["controller"] else
+                                   "Set up the NOCA controller from the installation guide")
     for name in ("docker", "cosign", "noca", "Xvfb"):
         report[name] = bool(shutil.which(name))
     if mode == "x11" and env is os.environ:
@@ -120,4 +126,6 @@ def diagnose(env=None, probe=portal_properties, distro=None):
                                 "GNOME": "xdg-desktop-portal-gnome",
                                 "XFCE": "xdg-desktop-portal-gtk",
                                 "Cinnamon": "xdg-desktop-portal-xapp"}.get(desktop, "Check your compositor")
+    report["cosign"] = report["cosign"] or any(
+        os.access(p, os.X_OK) for p in ("/usr/bin/cosign", "/usr/local/bin/cosign"))
     return report

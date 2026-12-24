@@ -27,7 +27,9 @@ class Contract(unittest.TestCase):
         from noca_bridge.controller import PortalAdapter
         from computer_controller.contracts.adapters import AdapterMethod
         adapter = PortalAdapter(Session(Fake()))
-        self.assertEqual(adapter.capabilities().methods, [AdapterMethod.CAPTURE_VISUAL])
+        self.assertEqual(set(adapter.capabilities().methods),
+                         {AdapterMethod.CAPTURE_VISUAL, AdapterMethod.GET_SCREEN_GEOMETRY,
+                          AdapterMethod.ENUMERATE_ROOTS})
         adapter.close()
         self.assertFalse(adapter.capabilities().methods)
 
@@ -38,3 +40,26 @@ class Contract(unittest.TestCase):
         with self.assertRaises(Blocked):
             exercise(lambda *_: (12, 13), lambda k: k in ("click", "active"), Session(io))
         self.assertEqual(len(io.events), 3)
+
+    def test_approved_monitor_and_stale_display(self):
+        from noca_bridge.controller import PortalAdapter, PROVIDER
+        from noca_bridge.harness import Lease
+        from computer_controller.contracts import adapters as a
+        from computer_controller.platforms.linux.visual import LinuxVisualUnsupported
+        io = Fake()
+        io.frame = lambda: Image.new("RGB", (96, 54))
+        adapter = PortalAdapter(Session(io))
+        lease = Lease(PROVIDER)
+        try:
+            ctx = lease.context
+            roots = adapter.enumerate_roots(a.AdapterEnumerateRootsRequest(
+                context=ctx, include_transient=False)).roots
+            self.assertEqual(len(roots), 1)
+            screen = adapter.get_screen_geometry(a.AdapterGeometryRequest(context=ctx)).screen
+            self.assertEqual(screen.displays[0].display_id, roots[0].provider_identity)
+            with self.assertRaises(LinuxVisualUnsupported):
+                adapter.capture(a.AdapterCaptureRequest(context=ctx, display_id="stale",
+                                                        media_type="image/png", include_system_cursor=True))
+        finally:
+            adapter.close()
+            lease.authority.release(lease.session)
