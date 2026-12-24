@@ -240,7 +240,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.headers.get("Sec-Fetch-Site", "none") in {"same-origin", "none"})
 
     def do_GET(self):
-        if not self.local():
+        # A browser extension may launch a cross-site navigation. Only the
+        # static shell is public. All session and preview calls remain POST.
+        if self.headers.get_all("Host") != [self.server.host]:
             return self.reply(403, {})
         if self.path not in FILES:
             return self.reply(404, {})
