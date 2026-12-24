@@ -1,7 +1,5 @@
 name: Linux bridge
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +11,7 @@ jobs:
       - name: Install local test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-gi python3-pil python3-gst-1.0 gir1.2-gst-plugins-base-1.0 gstreamer1.0-plugins-base gstreamer1.0-pipewire
+          sudo apt-get install -y desktop-file-utils python3-numpy python3-scipy python3-gi python3-pil python3-gst-1.0 gir1.2-gst-plugins-base-1.0 gstreamer1.0-plugins-base gstreamer1.0-pipewire
       - run: /usr/bin/python3 -m unittest discover -s tests
       - name: Verify metadata and staged launcher
         run: |

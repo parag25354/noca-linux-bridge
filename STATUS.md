@@ -198,3 +198,14 @@ taskbar toggle when the demo is already active.
 Next: confirm the demo URL and empty fields are visible on a single shared
 monitor at 100% browser zoom, run the scoped dashboard task and verify all
 five entries. No extension, screenshot upload, cloud inference or public push.
+
+## 10 • Private GitHub setup
+
+Created an empty private GitHub repository and verified visibility before
+transferring source. Added docs/START-HERE.md and updated the desktop matrix.
+CI now requires a manual start. The source tree has no bundled credentials.
+Ran python -B -m unittest discover -s tests with the controller checkout
+on PYTHONPATH, a private test environment and loopback sockets. All 41
+tests passed. Reviewed file names, no-reply commit metadata and scanned the
+reachable Git objects for common credentials, media, and personal paths.
+Next check is placement and focus on an isolated Fedora Wayland desktop.

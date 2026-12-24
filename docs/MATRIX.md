@@ -9,7 +9,7 @@ cannot prove delivery.
 
 | Distribution | Desktop | Protocol | Capture | Mouse | Keyboard | Recovery |
 | --- | --- | --- | --- | --- | --- | --- |
-| Fedora 44 | Plasma 6 / KWin | Wayland | Untested | Untested | Untested | Untested |
+| Fedora 44 | Plasma 6 / KWin | Wayland | Passed | Passed (panel click) | Untested | Untested |
 | Arch | Plasma 6 | Wayland | Untested | Untested | Untested | Untested |
 | Fedora 44 | Private Qt fixture on Xvfb | X11 | Passed | Passed | Passed | Untested |
 | Fedora 44 | Plasma | X11 | Untested | Untested | Untested | Untested |
@@ -27,7 +27,10 @@ Fedora 44 KDE read-only discovery **Passed**. KWin and XWayland were
 distinguished. ScreenCast 5 and RemoteDesktop 2 offered a monitor, embedded
 cursor, pointer and keyboard. The lock interface was readable. The test
 requested no screen or input permission. Versions indicate interface levels.
-The first hardware priority is Fedora KDE, followed by Arch KDE.
+A later user-approved session returned a frame. KDE acknowledged a move and
+click on the detected Brave icon. Address verification stopped the live run
+before any typing. The panel click alone does not establish correct tab focus.
+The five completed edits used a synthetic form. See [the checkpoint](../STATUS.md).
 
 ## Component evidence
 

@@ -8,22 +8,21 @@ I used ChatGPT and LM Studio with Qwen and several other models to help me
 build and debug this. I tested the controller on a private X11 display.
 I'm still testing the Wayland side.
 
-## How I keep my copy private
+## Start with a private copy
 
-If you want your own GitHub backup, review the files first. Use a fresh
-private repository. From this project directory, run these yourself:
+**Experimental.** I verified the isolated X11 click and typing test. On
+Fedora KDE Wayland, the bridge received a shared frame and clicked the Brave
+panel icon. The live test stopped at the address check before typing. The
+full Wayland agent workflow is still open.
 
-```bash
-gh auth login --web
-git status --short
-git remote -v
-gh repo create noca-linux-bridge --private --source=. --remote=origin
-gh repo view --json visibility --jq .visibility
-```
+1. [Set up a private GitHub copy and install the bridge](docs/START-HERE.md).
+2. Run `./noca-linux-bridge doctor` on your desktop. It needs no API key.
+3. Run `./noca-linux-bridge web` and open [Desktop control](http://127.0.0.1:8765/).
+4. Start with **Screen only**, approve a monitor and press **Stop**.
+   Run the [private click and typing test](docs/INSTALL.md#controller-test)
+   before considering any real desktop input.
 
-Once that shows PRIVATE, check the remote with `git remote -v` and run
-`git push -u origin main`. Keep keys, credentials, logs, screenshots and
-model files outside the project. Review the full commit history before pushing.
+[Security](SECURITY.md) · [Test results](docs/MATRIX.md) · [Contribution rules](CONTRIBUTING.md) · [Project status](STATUS.md)
 
 ## Browser dashboard
 
@@ -36,7 +35,7 @@ session. Keep that terminal open. Choose `web --port 0` for a free port.
   The preview stays in the connecting tab. Select a different monitor from
   the dashboard if you have one, to avoid showing the page inside itself.
 - **Screen + devices** checks the grants KDE returns for mouse and keyboard.
-  The browser controls sharing. Only the isolated test issues input.
+  Connect checks grants. The separate KDE demo can use real input after approval.
 - **Stop** clears the preview and ends the grant. **Reconnect** opens a new
   chooser. Refreshing the page or closing the tab ends its preview.
 - **Run test** launches the one-click and typing proof on an isolated Xvfb
@@ -90,9 +89,9 @@ The patch targets the revision in [UPSTREAM](UPSTREAM).
 See [NVIDIA/NOCA](https://github.com/NVIDIA/NOCA) and
 [Wayland issue 81](https://github.com/NVIDIA/NOCA/issues/81).
 
-## Downloads
+## Local builds
 
-Choose one native package for your distribution or use the ZIP.
+The source includes [native build recipes](docs/DISTRIBUTION.md). Earlier 0.1.0 packages predate the browser and KDE updates. Use the current source for those features.
 Check the matching entry in SHA256SUMS before installation.
 See [package formats and Discover](docs/DISTRIBUTION.md) and
 [NOCA deployment requirements](docs/NOCA.md).
