@@ -1,5 +1,5 @@
 # NOCA Linux Bridge
-
+## Works in Fedora & Linux(Fixed all the problem and ready to go]
 A local dashboard for checking screen capture, mouse and keyboard access on Linux with [NVIDIA NOCA](https://github.com/NVIDIA/NOCA).
 
 ## Why I built it
