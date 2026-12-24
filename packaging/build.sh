@@ -8,6 +8,8 @@ out=${OUT_DIR:-"$PWD/dist"}
 mkdir -p "$out"
 out=$(realpath "$out")
 tmp=$(mktemp -d)
+# Keep local host names and absolute build paths out of binary packages.
+export PACKAGER="Bridge contributors <contributors@users.noreply.github.com>"
 trap 'rm -rf "$tmp"' EXIT
 git archive --format=zip --prefix="$name/" HEAD >"$out/$base.zip"
 git archive --format=tar --prefix="$base/" HEAD | gzip -n >"$out/$base.tar.gz"
@@ -21,7 +23,7 @@ for format in "${@:-source}"; do
         rpm)
             mkdir -p "$tmp/rpm/SOURCES"
             cp "$out/$base.tar.gz" "$tmp/rpm/SOURCES/"
-            rpmbuild -bb --define "_tmppath $tmp" --define "_topdir $tmp/rpm" packaging/*.spec
+            rpmbuild -bb --define "_buildhost builder.invalid" --define "_tmppath $tmp" --define "_topdir $tmp/rpm" packaging/*.spec
             cp "$tmp"/rpm/RPMS/noarch/*.rpm "$out/" ;;
         deb)
             sh packaging/stage.sh "$tmp/deb"

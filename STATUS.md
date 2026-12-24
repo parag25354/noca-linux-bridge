@@ -82,3 +82,17 @@ The final suite includes one more monitor-scope test. The private Arch
 pacman database installed and removed the zstd package. RPM and DEB disposable
 databases also passed. Build metadata needs checking as the builder runs Fedora.
 Next action is final archive verification and isolated reinstallation.
+
+## 6 • Release verification
+
+`bash tests/upstream.sh "$NOCA"` passed on another clean clone at the pin.
+145 tests, 133 subtests, 17 deprecation warnings and four bridge contract tests
+passed. The private HTTP client needed local sockets. The test environment had
+a fresh HOME without desktop variables. The combined suite passed 24 tests.
+`PYTHONPATH=. python tests/gui_smoke.py` passed. All GUI tests were offscreen.
+
+`desktop-file-validate data/*.desktop` passed. `appstreamcli validate --no-net
+data/*.xml` reported one missing homepage. The project has no published
+URL yet. The local AppStream draft and external PR remain unpublished.
+Moved Arch build metadata to an anonymous temporary build directory. Set
+a neutral RPM builder hostname. Final action is to rebuild and hash.
