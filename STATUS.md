@@ -173,3 +173,28 @@ navigation fix. The portal returned an approved PipeWire frame. Chrome's
 native confirmation blocked status requests and the watchdog closed the
 session. No movement was confirmed. Switched to a six-second inline
 confirmation. Reconnect manually to test movement. No action was replayed.
+
+## KDE physical pointer • Brave demo
+
+Implemented a consent-bound, one-shot KDE form exercise with local icon
+matching, English OCR, five randomized fictional values and no submit step.
+It uses the session's RemoteDesktop and ScreenCast interfaces only. It can
+run from the local dashboard or CLI. Use --foreground-only to rule out a
+taskbar toggle when the demo is already active.
+
+- Live KDE Wayland, first attempt: no unique panel target, stopped before
+  dispatch. Improved matching for downscaled Brave icons.
+- Second approved attempt: KDE acknowledged a physical pointer move and
+  click at the recognized Brave panel icon. The demo address could not be
+  verified after the click. Sharing ended before any keyboard input.
+- Foreground-only check: the expected demo address was still unverified.
+  No further click or typing. All live sharing ended. No submission.
+- PYTHONPATH=".:$NOCA/controllers" python -B -m unittest discover -s tests
+  passed 41 cases with local sockets available. The synthetic fixture checks
+  selection, five edits, visual readback, missing grants, cancellation,
+  ambiguous icons and changed addresses. node --check noca_bridge/web/app.js
+  passed. Running source includes the new action. Old releases predate it.
+
+Next: confirm the demo URL and empty fields are visible on a single shared
+monitor at 100% browser zoom, run the scoped dashboard task and verify all
+five entries. No extension, screenshot upload, cloud inference or public push.

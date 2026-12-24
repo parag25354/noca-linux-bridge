@@ -63,3 +63,18 @@ tab, explicit confirmation and a new frame. Its only destination is the
 center of that monitor. The request expires after two seconds. Sharing ends
 after one attempt, even when delivery is uncertain. The API accepts no
 coordinates, click events, typing, agent instructions or credentials.
+
+
+## KDE one-shot demo
+
+The optional kde-form action requests a new KDE grant and uses the live
+desktop. It recognizes the installed Brave logo near a panel, a visible
+FormSmarts demo address, five labels and empty rectangular inputs.
+Each action consumes one fresh observation. A cancellation, stale frame,
+uncertain field, loss of expected focus evidence or unexpected readback
+ends the session. A successful check ends sharing too. All OCR is local.
+The device grant is compositor-wide. A popup or a convincing visual imitation
+could redirect input because KDE offers no atomic focus lock. The visual
+address check is a heuristic. Use only in a trusted, uncluttered session.
+No arbitrary keystrokes, destinations or action coordinates are accepted.
+Use the standard screen preview for observation alone.

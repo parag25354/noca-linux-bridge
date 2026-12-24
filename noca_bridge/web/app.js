@@ -176,7 +176,7 @@ function dropFrame(){
 function show(data){
   state=data;
   const {phase,job,owner,grants:g,setup:info}=data;
-  const active=phase==="live", sharing=["capture","devices"].includes(job);
+  const active=phase==="live", sharing=["capture","devices","kde-form"].includes(job);
   const others=sharing&&!owner;
   const ready=online&&!busy&&!job;
   $("server").classList.toggle("down",!online);
@@ -192,9 +192,14 @@ function show(data){
   $("reconnect").disabled=!online||busy||!!job;
   $("reconnect").hidden=!data.requested;
   $("test").disabled=!ready;
+  $("kdeForm").disabled=!ready;
+  $("kdeTask").hidden=info.desktop!=="KDE" || info.session!=="wayland";
+  $("formHint").textContent=job==="kde-form" ?
+    "Approve one monitor in KDE. Keep your hands off the mouse and keyboard until sharing stops." :
+    "Leave the FormSmarts registration demo selected in Brave. Show the Brave icon on the KDE panel. Five fictional entries, no submission.";
   $("test").querySelector("span").textContent=phase==="testing"?"Testing…":data.lastTest?"Run again":"Run test";
   $("connect").querySelector("span").textContent=phase==="asking"?"Connecting…":active?"Connected":"Connect";
-  const captions={asking:"Choose a monitor",live:"Sharing",stopping:"Stopping",checking:"Checking setup"};
+  const captions={running:"KDE input",asking:"Choose a monitor",live:"Sharing",stopping:"Stopping",checking:"Checking setup"};
   $("flag").className="flag "+phase;
   $("phase").textContent=online?(captions[phase]||"Disconnected"):"Offline";
   $("resolution").textContent=g.width?g.width+" × "+g.height:"— × —";
@@ -208,6 +213,7 @@ function show(data){
     test?test.message:"NOCA clicks once and types “noca” on a separate virtual desktop.";
   $("testHint").className=phase==="testing"||!test?"":test.passed?"ok":"error";
   let [title,hint]={
+    running:["Using the KDE cursor","Stop from this tab or the system sharing indicator."],
     asking:["Waiting for approval","Select one monitor in the desktop sharing dialog."],
     stopping:["Stopping sharing","Closing the desktop session…"],
     testing:["Private test running","Your desktop stays separate from this test."],
@@ -305,6 +311,11 @@ $("center").onclick=()=>{
 document.addEventListener("visibilitychange",()=>{if(document.hidden)disarm()});
 $("check").onclick=()=>action("check");
 $("test").onclick=()=>action("private");
+$("kdeForm").onclick=()=>{
+  if (!busy && !state.job && confirm("Use your real KDE pointer and keyboard to click Brave and fill only five blank FormSmarts demo fields? No submission. Keep the monitor clear until sharing stops.")){
+    action("kde-form");
+  }
+};
 $("copy").onclick=async()=>{
   try{
     await navigator.clipboard.writeText(JSON.stringify(state.setup,null,2));
@@ -333,7 +344,7 @@ poll();
 // Drop the in-memory preview before the browser can put this page into its back/forward cache.
 addEventListener("pagehide",()=>{
   dropFrame();
-  if(state.owner && ["capture","devices"].includes(state.job)){
+  if(state.owner && ["capture","devices","kde-form"].includes(state.job)){
     fetch("/api/stop", {method:"POST", headers:{"Content-Type":"application/json","X-Bridge-Tab":tab},
                          body:"{}",keepalive:true}).catch(()=>{});
   }

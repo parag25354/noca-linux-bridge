@@ -96,3 +96,28 @@ Choose one native package for your distribution or use the ZIP.
 Check the matching entry in SHA256SUMS before installation.
 See [package formats and Discover](docs/DISTRIBUTION.md) and
 [NOCA deployment requirements](docs/NOCA.md).
+
+
+## Try the real KDE cursor on the Brave demo
+
+I added a separate **Select Brave and fill** button for a single KDE test.
+This uses the desktop portals and local text recognition. Brave's extension
+and Gemini are outside the input path.
+
+1. Open https://formsmarts.com/registration-form-demo in Brave. Leave that
+   tab selected. Keep the address visible and the first five fields blank
+   and on screen. Use a single Brave window, 100% zoom and a visible panel.
+2. Open the dashboard in another app. Choose **Select Brave and fill**,
+   review the prompt and share one monitor with the pointer and keyboard.
+   The terminal equivalent is `./noca-linux-bridge kde-form`. If Brave is
+   already in front, add `--foreground-only` to forbid taskbar clicks.
+3. Keep hands off the keyboard and mouse. The real pointer moves to Brave,
+   clicks its panel icon, then targets First Name, Last Name, Email, Address
+   and City. The bridge checks each fictional value visually. No Submit,
+   payment, clipboard, AI call or screen file is involved. Use **Stop** or
+   KDE's sharing indicator to cancel. Inspect any partial attempt before retrying.
+
+The visual matcher needs Pillow, SciPy, NumPy, Tesseract with English data
+and the installed Brave icon. It expects the stock icon on an outside
+panel and clearly outlined, aligned inputs. A browser field can send edits
+to the website while you type. Only use the test on the intended demo.

@@ -142,3 +142,13 @@ class BrowserControls(unittest.TestCase):
         self.assertTrue(self.dash.finished.wait(3))
         self.assertEqual([e[0] for e in actions], ["move"])
         self.assertFalse(self.io.open)
+
+    def test_kde_form_requires_kde_and_a_new_grant(self):
+        self.assertEqual(self.call("kde-form")[0], 409)
+        self.transport.assert_not_called()
+        self.dash.report["desktop"] = "KDE"
+        self.assertEqual(self.call("kde-form")[0], 202)
+        self.assertTrue(self.dash.finished.wait(2))
+        self.assertFalse(self.io.open)
+        self.assertEqual(self.call("status")[1]["phase"], "error")
+        self.assertIsNone(self.dash.preview(self.client))

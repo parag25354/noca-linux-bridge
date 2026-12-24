@@ -113,6 +113,14 @@ class Session:
                 w, h = seen.pixels
                 target = seen.display.local((w // 2, h // 2), seen.pixels)
                 events = [("move", target)]
+            elif action == "hover" and self.io.mouse:
+                target = seen.display.local(value, seen.pixels)
+                events = [("move", target)]
+            elif action == "demo-text" and self.io.keyboard:
+                from .kde_demo import valid_sample
+                if not valid_sample(value):
+                    raise Blocked("Only fictional demo values are allowed.")
+                events = [("key", (ord(c), state)) for c in value for state in (1, 0)]
             elif action == "click" and self.io.mouse:
                 position = seen.display.local(value, seen.pixels)
                 events = [("move", position), ("button", (272, 1)), ("button", (272, 0))]

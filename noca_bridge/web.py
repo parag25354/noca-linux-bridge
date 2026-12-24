@@ -18,7 +18,7 @@ FILES = {"/": ("index.html", "text/html; charset=utf-8"),
          "/app.js": ("app.js", "text/javascript; charset=utf-8"),
          "/app.css": ("app.css", "text/css; charset=utf-8"),
          "/mark.svg": ("mark.svg", "image/svg+xml")}
-SHARING = {"capture", "devices"}
+SHARING = {"capture", "devices", "kde-form"}
 
 
 def open_portal(stop, capture_only):
@@ -27,7 +27,7 @@ def open_portal(stop, capture_only):
 
 
 class Dashboard:
-    """At most one grant, held by the tab that started it. Only a fixed one-shot pointer check."""
+    """At most one grant, held by the tab that started it. Only predefined tests are available."""
     def __init__(self, probe=diagnose, portal=open_portal, private=run_test):
         self.probe = probe
         self.portal = portal
@@ -103,6 +103,8 @@ class Dashboard:
                 raise Blocked("Unknown command.")
             if action in SHARING and self.report.get("session") != "wayland":
                 raise Blocked("Screen sharing needs a Wayland desktop. Run Check setup again.")
+            if action == "kde-form" and self.report.get("desktop") != "KDE":
+                raise Blocked("This demo needs an interactive KDE Wayland session.")
             self.cancel = Event()
             self.finished.clear()
             self.clear()
@@ -143,6 +145,10 @@ class Dashboard:
                 with self.lock:
                     self.report = data
                 note = "Setup checked"
+            elif action == "kde-form":
+                self.form_demo()
+                phase = "passed"
+                note = "Verified five fictional entries in the Brave demo. Sharing ended without submitting."
             elif action == "private":
                 note = self.private("private")
                 phase = "passed"
@@ -166,6 +172,24 @@ class Dashboard:
                     self.last_test = {"passed": phase == "passed", "message": note}
                 self.record(note, "error" if phase == "error" else "ok")
                 self.finished.set()
+
+    def form_demo(self):
+        from .kde_demo import run
+        monitor = self.portal(self.cancel, False)
+        session = Session(monitor)
+        try:
+            with self.lock:
+                self.phase = "running"
+                self.since = time.monotonic()
+                self.grants = dict(mouse=monitor.mouse, keyboard=monitor.keyboard)
+                self.record("Started a single KDE form check")
+
+            def report(label):
+                with self.lock:
+                    self.record(label, "ok")
+            run(session, self.cancel, report)
+        finally:
+            session.stop()
 
     def share(self, action):
         monitor = self.portal(self.cancel, action == "capture")

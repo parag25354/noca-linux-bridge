@@ -23,9 +23,14 @@ def main():
     test.add_argument("--wayland-vm", action="store_true", help="interactive, disposable VM only")
     web = cmd.add_parser("web", help="run the private browser dashboard on localhost")
     web.add_argument("--port", type=int, default=8765, help="loopback TCP port (0 selects a free port)")
+    kde = cmd.add_parser("kde-form", help="use the real KDE pointer and five fictional entries in the Brave FormSmarts demo")
+    kde.add_argument("--foreground-only",action="store_true",help="never click the taskbar, require the demo already in front")
     args = parser.parse_args()
     try:
-        if args.action == "web":
+        if args.action == "kde-form":
+            from .kde_demo import run_interactive
+            run_interactive(args.foreground_only)
+        elif args.action == "web":
             from .web import serve
             serve(args.port)
         elif args.action == "doctor":
