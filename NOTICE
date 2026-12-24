@@ -1,0 +1,8 @@
+noca-linux-bridge
+Copyright 2026 noca-linux-bridge contributors
+
+The integration patch modifies NVIDIA-Labs Open Computer Agent (NOCA).
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+NVIDIA-authored controller source is licensed under Apache License 2.0.
+Upstream third-party components retain their own terms. No NVIDIA binaries
+or models are included. This independent project is unaffiliated with NVIDIA.
