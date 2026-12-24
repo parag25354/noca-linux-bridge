@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NOCA Linux Bridge
+Comment=Check monitor sharing and run a private desktop test
+Exec=noca-linux-bridge gui
+Icon=io.github.noca_linux_bridge.Bridge
+Categories=Utility;Accessibility;
+Terminal=false
+StartupNotify=true
+Keywords=Wayland;PipeWire;Desktop;NOCA;Portal;

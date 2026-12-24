@@ -3,16 +3,16 @@ from importlib.util import find_spec
 import os
 import platform
 import shutil
-import subprocess
+
 
 BUS = "org.freedesktop.portal.Desktop"
 PATH = "/org/freedesktop/portal/desktop"
 SC = "org.freedesktop.portal.ScreenCast"
 RD = "org.freedesktop.portal.RemoteDesktop"
 PACKAGES = {
-    "fedora": "dnf install python3-pyside6 python3-gobject python3-pillow gstreamer1-plugin-pipewire gstreamer1-plugins-base gstreamer1-plugins-good xdg-desktop-portal",
-    "arch": "pacman -S pyside6 python-gobject python-pillow gst-plugin-pipewire gst-plugins-base gst-plugins-good xdg-desktop-portal",
-    "debian": "apt install python3-pyside6.qtwidgets python3-gi python3-pil gir1.2-gst-plugins-base-1.0 gstreamer1.0-pipewire gstreamer1.0-plugins-good xdg-desktop-portal",
+    "fedora": "dnf install python3-pyside6 python3-gobject python3-pillow pipewire-gstreamer python3-gstreamer1 gstreamer1-plugins-base gstreamer1-plugins-good xdg-desktop-portal",
+    "arch": "pacman -S pyside6 python-gobject python-pillow gst-plugin-pipewire gst-python gst-plugins-base gst-plugins-good xdg-desktop-portal",
+    "debian": "apt install python3-pyside6.qtwidgets python3-gi python3-gst-1.0 python3-pil gir1.2-gst-plugins-base-1.0 gstreamer1.0-pipewire gstreamer1.0-plugins-good xdg-desktop-portal",
     "opensuse": "zypper install python3-pyside6 python3-gobject python3-Pillow pipewire-spa-plugins-0_2 gstreamer-plugins-good xdg-desktop-portal",
 }
 
@@ -25,7 +25,7 @@ def session(env):
     return "unknown"
 
 
-def portal_properties():
+def portal_properties(activate=False):
     from gi.repository import Gio, GLib
     bus = Gio.bus_get_sync(Gio.BusType.SESSION)
     result = {}
@@ -34,7 +34,7 @@ def portal_properties():
             result[interface] = bus.call_sync(
                 BUS, PATH, "org.freedesktop.DBus.Properties", "GetAll",
                 GLib.Variant("(s)", (interface,)), None,
-                Gio.DBusCallFlags.NO_AUTO_START, 1600, None).unpack()[0]
+                Gio.DBusCallFlags.NONE if activate else Gio.DBusCallFlags.NO_AUTO_START, 1600, None).unpack()[0]
         except GLib.Error:
             result[interface] = {}
     return result
@@ -99,4 +99,25 @@ def diagnose(env=None, probe=portal_properties, distro=None):
     report["install"] = PACKAGES.get(family, "See docs/INSTALL.md")
     for name in ("docker", "cosign", "noca", "Xvfb"):
         report[name] = bool(shutil.which(name))
+    if mode == "x11" and env is os.environ:
+        try:
+            from Xlib.display import Display
+            connection = Display()
+            try:
+                report["xtest"] = bool(connection.has_extension("XTEST"))
+                report["xfixes"] = bool(connection.has_extension("XFIXES"))
+                report["randr"] = bool(connection.has_extension("RANDR"))
+            finally:
+                connection.close()
+        except Exception:
+            report["x11_probe"] = "Install python-xlib or check display access"
+    if mode == "wayland" and family in PACKAGES:
+        if desktop == "KDE":
+            report["install"] += " xdg-desktop-portal-kde"
+        elif desktop == "GNOME":
+            report["install"] += " xdg-desktop-portal-gnome"
+    report["portal_backend"] = {"KDE": "xdg-desktop-portal-kde",
+                                "GNOME": "xdg-desktop-portal-gnome",
+                                "XFCE": "xdg-desktop-portal-gtk",
+                                "Cinnamon": "xdg-desktop-portal-xapp"}.get(desktop, "Check your compositor")
     return report

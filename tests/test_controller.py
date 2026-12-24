@@ -36,5 +36,5 @@ class Contract(unittest.TestCase):
         io = Fake()
         io.frame = lambda: Image.new("RGB", (96, 54))
         with self.assertRaises(Blocked):
-            exercise(lambda *_: (12, 13), lambda k: k == "click", Session(io))
+            exercise(lambda *_: (12, 13), lambda k: k in ("click", "active"), Session(io))
         self.assertEqual(len(io.events), 3)

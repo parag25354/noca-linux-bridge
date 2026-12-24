@@ -95,7 +95,7 @@ class Portal:
     def open(self, capture_only):
         if session(os.environ) != "wayland":
             raise Blocked("Portal selection needs a Wayland desktop.")
-        properties = portal_properties()
+        properties = portal_properties(activate=True)
         sc = properties.get(SC, {})
         if not sc.get("AvailableSourceTypes", 0) & 1:
             raise Blocked("Monitor sharing unavailable. Check your desktop portal.")
@@ -107,6 +107,14 @@ class Portal:
             Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT |
             Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
         self.watch_lock()
+        self.bus.signal_subscribe(BUS, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                                  PATH, None, 0, self.invalidate)
+        self.bus.signal_subscribe("org.freedesktop.DBus", "org.freedesktop.DBus",
+                                  "NameOwnerChanged", "/org/freedesktop/DBus", BUS,
+                                  0, self.invalidate)
+        self.bus.signal_subscribe("org.gnome.Mutter.DisplayConfig",
+                                  "org.gnome.Mutter.DisplayConfig", "MonitorsChanged",
+                                  None, None, 0, self.invalidate)
         created = self.request(self.interface, "CreateSession", ("",),
                                {"session_handle_token": V("s", token())})
         self.handle = created["session_handle"]
@@ -178,7 +186,10 @@ class Portal:
                         self.call("org.freedesktop.portal." + interface, "Close", path=path, timeout=600)
                     except GLib.Error:
                         pass
-            self.bus.close_sync(None)
+            try:
+                self.bus.close_sync(None)
+            except GLib.Error:
+                pass
         if self.video:
             self.video.close()
             self.video = None

@@ -1,0 +1,52 @@
+# noca-linux-bridge
+
+**0.1.0 · experimental Linux desktop checks for NVIDIA NOCA**
+
+Find out whether your desktop offers screen sharing, mouse and keyboard access.
+Test the real NOCA visual adapter on a private display without an AI model.
+This version provides an experimental Wayland capture adapter. The patched
+controller keeps its readiness gate closed for unattended Wayland control.
+
+## Start here
+
+1. Download the source ZIP and extract it. Open a terminal in the extracted folder.
+2. Run `./noca-linux-bridge doctor`. It reads capabilities without opening a sharing dialog.
+3. Run `./noca-linux-bridge gui`. If Qt is missing, follow the
+   [install guide](docs/INSTALL.md). The native packages add an application menu entry.
+4. On Wayland choose **Approved monitor · frame only** and **Test**.
+   Select one monitor in the system dialog. Look for the frame dimensions.
+   **Stop** ends sharing. **Reconnect** asks again and lets you switch monitors.
+5. To see which input devices the desktop grants, choose **Automatic** and **Connect**.
+   This asks for shared-screen and remote-device access. It sends zero input.
+   Mouse and keyboard grants appear separately. If asked, approve only what you want to test.
+
+For a click and typing check, choose **Private X11 window**. It needs Xvfb
+and the separate pinned NOCA Python controller. The disposable display has a
+random challenge, a button, a counter and a text field. Three captures verify
+the target, the single click and the final phrase. [Set up the fixture](docs/INSTALL.md#controller-test).
+
+| Command | Purpose |
+| --- | --- |
+| `./noca-linux-bridge doctor --json` | Shareable setup report |
+| `./noca-linux-bridge connect --backend capture --once` | Read one approved monitor frame into memory and close |
+| `./noca-linux-bridge connect --backend portal` | Inspect combined grants until Ctrl+C |
+| `./noca-linux-bridge test` | Private Xvfb proof through NOCA |
+| `./noca-linux-bridge --version` | Installed bridge version |
+
+The GUI and CLI use the same Python code. Each process owns its own consent.
+The system chooser selects a single monitor. Apps cannot transfer the grant.
+A frame check is separate from a controller test, which is separate from
+running an autonomous agent. See [verified results](docs/MATRIX.md).
+
+## For developers
+
+- [Installation, source integration and rollback](docs/INSTALL.md)
+- [Wayland VM test and recovery](docs/TESTING.md)
+- [Architecture and backend interface](docs/ARCHITECTURE.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md) · [Security](SECURITY.md)
+- [Contributing](CONTRIBUTING.md) · [Status](STATUS.md) · [NVIDIA draft](docs/UPSTREAM-PR.md)
+
+Independent Apache-2.0 project. NVIDIA names belong to their owners.
+The patch targets the revision in [UPSTREAM](UPSTREAM).
+See [NVIDIA/NOCA](https://github.com/NVIDIA/NOCA) and
+[Wayland issue 81](https://github.com/NVIDIA/NOCA/issues/81).

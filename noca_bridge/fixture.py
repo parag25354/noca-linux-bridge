@@ -85,6 +85,10 @@ def main(wayland_vm=False):
         pump()
         if not window.isActiveWindow() or not window.isVisible():
             return False
+        if kind == "active":
+            return clicks == 0 and button.isEnabled() and not field.text()
+        if kind == "editing":
+            return clicks == 1 and field.hasFocus() and "noca".startswith(field.text())
         if kind == "click":
             return clicks == 0 and not field.text()
         return clicks == 1 and field.hasFocus() and not field.text()
@@ -111,8 +115,6 @@ def main(wayland_vm=False):
     window.windowHandle().requestActivate()
     pump()
     print("capture", flush=True)
-    if connection:
-        pump()
     if connection:
         from PySide6.QtCore import QTimer
         pulse = QWidget(window)

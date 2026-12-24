@@ -35,3 +35,15 @@ on PYTHONPATH, ran these commands from the bridge root.
 
 Next is desktop UI and package lifecycle tests. Hardware grants and agent
 readiness remain open. No agent, service or model started.
+
+## 3 • Setup
+
+Added common CLI actions, Qt 6 setup, Stop/reconnect, diagnostics, desktop
+assets and native packaging recipes. Ran the Qt window with
+`QT_QPA_PLATFORM=offscreen python -m noca_bridge gui` via a timed smoke driver,
+cycling all three themes and waiting for setup completion. Passed.
+Reran `python -m unittest discover -s tests` and the private X11 check. Passed.
+Pinned Python 3.12 and a clean HOME resolved the Python 3.14 contract mismatch.
+With local sockets available the four preceding upstream modules plus
+`test_http_surface.py` passed 145 tests and 133 subtests in 3.43 s, with
+17 fork deprecation warnings. Next action is native packaging.

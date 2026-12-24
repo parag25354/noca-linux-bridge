@@ -42,7 +42,11 @@ class FixtureInput:
             raise Blocked("Fixture lost focus or moved.")
         with lease.native_dispatch():
             trace.begin("portal")
-            self.bridge.dispatch(self.adapter.seen, kind, value, lease.checkpoint)
+            def checkpoint():
+                lease.checkpoint()
+                if not self.guard("active" if kind == "click" else "editing"):
+                    raise Blocked("The test window changed during dispatch.")
+            self.bridge.dispatch(self.adapter.seen, kind, value, checkpoint)
             trace.record_attempt(kind, True)
             trace.system_pointer_moved = kind == "click"
             trace.complete()

@@ -1,0 +1,17 @@
+pkgname=noca-linux-bridge
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Check desktop portals and run an isolated NOCA test'
+arch=('any')
+license=('Apache-2.0' 'CC0-1.0')
+depends=('python' 'pyside6' 'python-gobject' 'python-pillow' 'gst-python'
+         'gst-plugin-pipewire' 'gst-plugins-base' 'gst-plugins-good' 'xdg-desktop-portal')
+optdepends=('xorg-server-xvfb: isolated test window' 'python-xlib: NOCA X11 test'
+            'xdg-desktop-portal-kde: Plasma permission dialogs')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SOURCE_HASH')
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    sh packaging/stage.sh "$pkgdir"
+}
