@@ -47,3 +47,6 @@ Pinned Python 3.12 and a clean HOME resolved the Python 3.14 contract mismatch.
 With local sockets available the four preceding upstream modules plus
 `test_http_surface.py` passed 145 tests and 133 subtests in 3.43 s, with
 17 fork deprecation warnings. Next action is native packaging.
+
+First RPM run used the system temporary path, which was read-only in the
+builder. Redirected rpmbuild temporary files into the disposable build tree.

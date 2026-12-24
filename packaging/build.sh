@@ -21,7 +21,7 @@ for format in "${@:-source}"; do
         rpm)
             mkdir -p "$tmp/rpm/SOURCES"
             cp "$out/$base.tar.gz" "$tmp/rpm/SOURCES/"
-            rpmbuild -bb --define "_topdir $tmp/rpm" packaging/*.spec
+            rpmbuild -bb --define "_tmppath $tmp" --define "_topdir $tmp/rpm" packaging/*.spec
             cp "$tmp"/rpm/RPMS/noarch/*.rpm "$out/" ;;
         deb)
             sh packaging/stage.sh "$tmp/deb"
