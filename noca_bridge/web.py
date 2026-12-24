@@ -27,7 +27,7 @@ def open_portal(stop, capture_only):
 
 
 class Dashboard:
-    """At most one grant, held by the tab that started it. No input endpoint."""
+    """At most one grant, held by the tab that started it. Only a fixed one-shot pointer check."""
     def __init__(self, probe=diagnose, portal=open_portal, private=run_test):
         self.probe = probe
         self.portal = portal
@@ -49,6 +49,7 @@ class Dashboard:
         self.ping = 0
         self.last_test = None
         self.requested = False
+        self.move_until = None
         self.record("Local server started", "info")
 
     def record(self, description, kind="info"):
@@ -74,11 +75,19 @@ class Dashboard:
 
     def clear(self):
         self.frame = None
+        self.move_until = None
         self.grants = {}
         self.since = None
 
     def command(self, action, client):
         with self.lock:
+            if action == "center":
+                if (self.job != "devices" or self.owner != client or self.phase != "live"
+                        or not self.grants.get("mouse") or self.move_until is not None
+                        or time.monotonic() - self.ping > 2):
+                    raise Blocked("Connect with a pointer grant and a fresh preview first.")
+                self.move_until = time.monotonic() + 2
+                return
             if action == "stop":
                 if self.job not in SHARING:
                     raise Blocked("There is no active monitor session.")
@@ -180,6 +189,16 @@ class Dashboard:
                     self.serial += 1
                     self.grants = dict(width=seen.pixels[0], height=seen.pixels[1],
                                        mouse=monitor.mouse, keyboard=monitor.keyboard)
+                    deadline = self.move_until
+                    self.move_until = None
+                if deadline is not None:
+                    def guard():
+                        if self.cancel.is_set() or time.monotonic() > deadline:
+                            raise Blocked("Movement expired. Start a fresh session.")
+                    session.dispatch(seen, "center", None, guard)
+                    with self.lock:
+                        self.record("Sent one pointer move to the monitor center", "ok")
+                    return
                 self.cancel.wait(0.3)
         finally:
             with self.lock:

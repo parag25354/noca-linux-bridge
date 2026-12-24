@@ -109,7 +109,11 @@ class Session:
             ):
                 raise Blocked("Observation expired. Capture again.")
             self.latest = None
-            if action == "click" and self.io.mouse:
+            if action == "center" and self.io.mouse and value is None:
+                w, h = seen.pixels
+                target = seen.display.local((w // 2, h // 2), seen.pixels)
+                events = [("move", target)]
+            elif action == "click" and self.io.mouse:
                 position = seen.display.local(value, seen.pixels)
                 events = [("move", position), ("button", (272, 1)), ("button", (272, 0))]
             elif action == "text" and self.io.keyboard and value == "noca":

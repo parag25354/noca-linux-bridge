@@ -185,6 +185,7 @@ function show(data){
   $("check").lastChild.textContent=job==="check"?"Checking…":"Check setup";
   $("connect").disabled=!ready;
   $("mode").disabled=!ready;
+  $("center").hidden=!(owner&&active&&g.mouse&&job==="devices");
   $("stop").disabled=!sharing||!owner||phase==="stopping"||!online;
   $("reconnect").disabled=!online||busy||!!job;
   $("reconnect").hidden=!data.requested;
@@ -282,6 +283,11 @@ async function action(cmd){
 }
 $("connect").onclick=$("reconnect").onclick=()=>action(document.querySelector("input:checked").value);
 $("stop").onclick=()=>action("stop");
+$("center").onclick=()=>{
+  if(confirm("Move the pointer once to the center of the shared monitor and end sharing? No clicks or typing.")){
+    action("center");
+  }
+};
 $("check").onclick=()=>action("check");
 $("test").onclick=()=>action("private");
 $("copy").onclick=async()=>{

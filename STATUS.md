@@ -154,3 +154,16 @@ A single tab owns its in-memory preview. Real input remains in Xvfb.
   The live graphical desktop has received no automated input from this work.
   The existing 0.1.0 native builds predate this browser update. Use the
   source dashboard for the new command.
+
+
+## 9 • Private setup and cursor check
+
+Ran 31 checks with the upstream Python controller on PYTHONPATH. The
+synthetic monitor accepted one center movement, rejected a second request and
+denied a second tab. A separate Xvfb run passed with the real NOCA adapter.
+The live monitor move still requires permission and confirmation in the
+sharing tab. Local model routes were prepared in an isolated workspace
+outside Git. Google declined API key generation. The next step is for the
+owner to review Google AI Studio and supply a key privately. No model
+received desktop content. Git has no configured remote and gh has no active
+login. The README describes private-only publication after owner review.

@@ -125,3 +125,20 @@ class BrowserControls(unittest.TestCase):
         self.assertEqual(status["phase"], "error")
         self.assertNotIn("secret string", str(status))
         self.transport.assert_called_once()
+
+    def test_one_move_only_after_grant_and_confirmation(self):
+        self.assertEqual(self.call("center")[0], 409)
+        self.io.mouse = True
+        actions = []
+        self.io.send = lambda kind, *args: actions.append((kind, *args))
+        self.assertEqual(self.call("devices")[0], 202)
+        for _ in range(60):
+            if self.call("status")[1]["phase"] == "live":
+                break
+            time.sleep(.02)
+        self.assertEqual(self.call("center", self.other)[0], 409)
+        self.assertEqual(self.call("center")[0], 202)
+        self.assertEqual(self.call("center")[0], 409)
+        self.assertTrue(self.dash.finished.wait(3))
+        self.assertEqual([e[0] for e in actions], ["move"])
+        self.assertFalse(self.io.open)

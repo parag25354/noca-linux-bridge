@@ -56,3 +56,10 @@ disable storage. The browser creates no restore token. Use this feature
 in a trusted local account. Other processes on the host can reach the port,
 read setup and request a system prompt. Do not forward the port or use it
 behind a proxy. Ctrl+C in the launching terminal ends the local server.
+
+
+The optional pointer check requires a live grant in device mode, the same
+tab, explicit confirmation and a new frame. Its only destination is the
+center of that monitor. The request expires after two seconds. Sharing ends
+after one attempt, even when delivery is uncertain. The API accepts no
+coordinates, click events, typing, agent instructions or credentials.

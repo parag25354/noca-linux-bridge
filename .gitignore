@@ -12,3 +12,17 @@ dist/
 *.jpg
 *.pem
 *.key
+
+.env.*
+*.env
+*credentials*.json
+*secret*.json
+router.yaml
+*.p12
+*.webp
+*.jpeg
+*.mp4
+*.webm
+*.sqlite*
+*.safetensors
+*.gguf

@@ -1,11 +1,29 @@
 # noca-linux-bridge
 
-**0.1.0 · experimental Linux desktop checks for NVIDIA NOCA**
+I built this because I wanted to try NVIDIA NOCA on my Fedora KDE desktop
+without switching out of Wayland. I wanted to see what worked and try a
+click and some typing without letting an agent loose on my main desktop.
 
-Find out whether your desktop offers screen sharing, mouse and keyboard access.
-Test the real NOCA visual adapter on a private display without an AI model.
-This version provides an experimental Wayland capture adapter. The patched
-controller keeps its readiness gate closed for unattended Wayland control.
+I used ChatGPT and LM Studio with Qwen and several other models to help me
+build and debug this. I tested the controller on a private X11 display.
+I'm still testing the Wayland side.
+
+## How I keep my copy private
+
+If you want your own GitHub backup, review the files first. Use a fresh
+private repository. From this project directory, run these yourself:
+
+```bash
+gh auth login --web
+git status --short
+git remote -v
+gh repo create noca-linux-bridge --private --source=. --remote=origin
+gh repo view --json visibility --jq .visibility
+```
+
+Once that shows PRIVATE, check the remote with `git remote -v` and run
+`git push -u origin main`. Keep keys, credentials, logs, screenshots and
+model files outside the project. Review the full commit history before pushing.
 
 ## Browser dashboard
 
