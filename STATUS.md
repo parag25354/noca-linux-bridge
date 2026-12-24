@@ -96,3 +96,38 @@ data/*.xml` reported one missing homepage. The project has no published
 URL yet. The local AppStream draft and external PR remain unpublished.
 Moved Arch build metadata to an anonymous temporary build directory. Set
 a neutral RPM builder hostname. Final action is to rebuild and hash.
+
+## 7 • Local delivery
+
+Completed the factory, adapter proof, Qt and CLI, docs, metadata, CI and unsigned
+release candidate. Source lives in this independent Git repository.
+Commands below use the workspace-only package tools on PATH. From the
+repository, set OUT_DIR to a fresh destination and TMPDIR to /tmp.
+
+- `bash packaging/build.sh rpm deb arch` passed after choosing a fresh output
+  directory. pacman queried an isolated database. Upstream archives and
+  build tools stay outside the release.
+- `bash tests/packages.sh "$OUT_DIR"` passed. Extracted the native payloads
+  and ZIP, ran --version and doctor, then removed the disposable trees.
+  `sha256sum -c SHA256SUMS` passed all six files.
+- Tested RPM with `rpm --dbpath "$root/rpmdb" -i --badreloc --relocate
+  "/usr=$root/usr" --nodeps --noscripts --notriggers "$rpm"` and removed
+  with `rpm --dbpath "$root/rpmdb" -e --nodeps --noscripts --notriggers
+  noca-linux-bridge`. Both passed. The optional inhibition socket was
+  unavailable in isolation. For DEB and Arch, `fakeroot bash work/disposable deb`
+  and `fakeroot bash work/disposable arch` from the build workspace passed.
+  Both installed, ran the launcher and purged their own private roots.
+  Native host dependency resolution remains untested.
+- `git diff --check`, desktop-file validation, release metadata inspection
+  and archive scans passed. `unzip` and tarball extraction retained sources.
+  Ran `./noca-linux-bridge test` again from the extracted release with a
+  private Xvfb display, pinned NOCA source and X11 authority. Passed.
+- Verified the original reference and kept it read-only. No remote push,
+  release publication, login changes, system package installation, live
+  desktop input, model access or privileged provisioning took place.
+
+**Resume here** — Start with docs/TESTING.md on an isolated Fedora KDE VM.
+Prove an approved PipeWire frame, the one-click fixture, revocation and
+layout change. Then test Arch KDE. Check the desktop matrix and full
+controller health before attempting provisioning. Resolve the AppStream
+homepage when a repository URL is approved. Publication awaits owner consent.

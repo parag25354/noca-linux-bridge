@@ -50,12 +50,20 @@ The first hardware priority is Fedora KDE, followed by Arch KDE.
 
 | Build | Archive | Isolated install and removal | Fresh distro dependency resolution |
 | --- | --- | --- | --- |
-| RPM, noarch | Passed | See STATUS.md | Untested |
-| Debian, all | Passed | See STATUS.md | Untested |
-| Arch, any | Passed | See STATUS.md | Untested |
-| Source ZIP and tar.gz | Passed | See STATUS.md | Untested |
+| RPM, noarch | Passed | Passed | Untested |
+| Debian, all | Passed | Passed | Untested |
+| Arch, any | Passed | Passed | Untested |
+| Source ZIP and tar.gz | Passed | Passed | Untested |
 | Flatpak and AppImage | Untested | Untested | Untested |
 
 Submit reports with the bridge version, controller ref, distribution, desktop,
 protocol, monitor arrangement, grant flags, and one outcome for each column.
 Keep hostnames, usernames, monitor serials and private images out of reports.
+
+
+These are package-manager fixture tests on a Fedora host using unprivileged
+workspace tools. RPM used a temporary database and relocated prefix. dpkg
+and pacman used fake ownership and new roots. Each transaction launched
+the installed version command and doctor then removed the layout. These
+checks bypassed dependency solving. Arch metadata reflects the disposable
+builder. Validate dependencies and GUI integration on native target images.

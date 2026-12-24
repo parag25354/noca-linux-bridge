@@ -52,3 +52,10 @@ Independent Apache-2.0 project. NVIDIA names belong to their owners.
 The patch targets the revision in [UPSTREAM](UPSTREAM).
 See [NVIDIA/NOCA](https://github.com/NVIDIA/NOCA) and
 [Wayland issue 81](https://github.com/NVIDIA/NOCA/issues/81).
+
+## Downloads
+
+Choose one native package for your distribution or use the ZIP.
+Check the matching entry in SHA256SUMS before installation.
+See [package formats and Discover](docs/DISTRIBUTION.md) and
+[NOCA deployment requirements](docs/NOCA.md).
