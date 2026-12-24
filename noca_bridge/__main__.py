@@ -9,8 +9,13 @@ from .doctor import diagnose
 from .engine import Blocked
 
 
-def main():
-    parser = argparse.ArgumentParser(prog="noca-linux-bridge")
+def dashboard():
+    """Open the local dashboard from the short console command."""
+    return main(["web", *sys.argv[1:]], auto_open=True)
+
+
+def main(argv=None, *, auto_open=False):
+    parser = argparse.ArgumentParser(prog="noca-bridge" if auto_open else "noca-linux-bridge")
     parser.add_argument("--version", action="version", version=__version__)
     cmd = parser.add_subparsers(dest="action")
     cmd.add_parser("gui", help="open setup")
@@ -25,14 +30,16 @@ def main():
     web.add_argument("--port", type=int, default=8765, help="loopback TCP port (0 selects a free port)")
     kde = cmd.add_parser("kde-form", help="use the real KDE pointer and five fictional entries in the Brave FormSmarts demo")
     kde.add_argument("--foreground-only",action="store_true",help="never click the taskbar, require the demo already in front")
-    args = parser.parse_args()
+    web.add_argument("--browser", action=argparse.BooleanOptionalAction,
+                     default=auto_open, help="open the dashboard in the default browser")
+    args = parser.parse_args(argv)
     try:
         if args.action == "kde-form":
             from .kde_demo import run_interactive
             run_interactive(args.foreground_only)
         elif args.action == "web":
             from .web import serve
-            serve(args.port)
+            serve(args.port, launch=args.browser)
         elif args.action == "doctor":
             data = diagnose()
             print(json.dumps(data, indent=2) if args.json else

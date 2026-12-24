@@ -1,0 +1,5 @@
+#!/bin/sh
+# Start the dashboard from a checkout or a native installation.
+set -eu
+here=$(dirname "$(readlink -f "$0")")
+exec "$here/noca-linux-bridge" web --browser "$@"

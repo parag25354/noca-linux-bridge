@@ -105,7 +105,7 @@ function switchTheme(dark){
   $("theme").title=label;
   icon($("theme").querySelector("i"),dark?"sun":"moon");
 }
-switchTheme(localStorage.getItem("theme")==="dark");
+switchTheme(localStorage.getItem("theme")!=="light");
 $("theme").onclick=()=>{
   switchTheme(!document.documentElement.classList.contains("dark"));
   localStorage.setItem("theme",document.documentElement.classList.contains("dark")?"dark":"light");

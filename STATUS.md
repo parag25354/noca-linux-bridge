@@ -209,3 +209,22 @@ on PYTHONPATH, a private test environment and loopback sockets. All 41
 tests passed. Reviewed file names, no-reply commit metadata and scanned the
 reachable Git objects for common credentials, media, and personal paths.
 Next check is placement and focus on an isolated Fedora Wayland desktop.
+
+
+## Browser launcher and publication review
+
+The source now includes a single noca-bridge command, browser auto-open,
+--no-browser, free port selection and a black default theme. Captured the
+README preview using a synthetic dashboard with an empty monitor. No personal
+desktop, files or credentials in the preview.
+
+- python -B -m unittest discover -s tests passed 43 cases with the pinned
+  controller checkout and loopback sockets available.
+- Headless Chrome verified black on first visit, light theme persistence,
+  switching back and a 390 pixel viewport without horizontal overflow.
+- appstreamcli validate --no-net data/*.xml passed with the GitHub homepage.
+- Manual review covered reachable Git objects and repository metadata.
+  CI stays manual. No store submission or native release is part of this update.
+
+Current priority is still an isolated full Wayland run. Treat any
+unverified Brave target as a stop and keep the session closed.

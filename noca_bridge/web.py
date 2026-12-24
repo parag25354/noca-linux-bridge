@@ -318,14 +318,31 @@ class LocalServer(ThreadingHTTPServer):
         super().server_close()
 
 
-def serve(port=8765):
+def open_browser(url):
+    import webbrowser
+    try:
+        webbrowser.open_new_tab(url)
+    except (OSError, webbrowser.Error):
+        # The printed URL also works with no graphical browser installed.
+        pass
+
+
+def serve(port=8765, *, launch=False):
     if not 0 <= port <= 65535:
         raise Blocked("Choose a local port between 0 and 65535.")
     try:
         server = LocalServer(port)
-    except OSError:
-        raise Blocked("Could not start the local server. Try web --port 8766.") from None
+    except OSError as exc:
+        import errno
+        if launch and port == 8765 and exc.errno == errno.EADDRINUSE:
+            # Always open our own listener, never a different process on the default port.
+            server = LocalServer(0)
+        else:
+            raise Blocked("Cannot bind the local server. Try --port 0 for a free port.") from None
     with server:
         server.board.command("check", None)
         print(f"Open http://{server.host}/   •   Ctrl+C to quit", flush=True)
+        if launch:
+            Thread(target=open_browser, args=(f"http://{server.host}/",),
+                   daemon=True, name="bridge-browser").start()
         server.serve_forever(poll_interval=0.25)

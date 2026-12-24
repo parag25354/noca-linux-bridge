@@ -1,122 +1,97 @@
-# noca-linux-bridge
+# NOCA Linux Bridge
 
-I built this because I wanted to try NVIDIA NOCA on my Fedora KDE desktop
-without switching out of Wayland. I wanted to see what worked and try a
-click and some typing without letting an agent loose on my main desktop.
+I wanted to try [NVIDIA NOCA](https://github.com/NVIDIA/NOCA) on my Fedora KDE laptop without switching from Wayland to X11. My first goal was pretty simple. Can I get a screenshot, move my actual cursor and type into a field?
 
-I used ChatGPT and LM Studio with Qwen and several other models to help me
-build and debug this. I tested the controller on a private X11 display.
-I'm still testing the Wayland side.
+I built a local dashboard so I could test each part separately. It shows what the desktop offers, what I approved and what actually worked.
 
-## Start with a private copy
+**[Setup](docs/START-HERE.md) · [Test results](docs/MATRIX.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [How it works](docs/ARCHITECTURE.md)**
 
-**Experimental.** I verified the isolated X11 click and typing test. On
-Fedora KDE Wayland, the bridge received a shared frame and clicked the Brave
-panel icon. The live test stopped at the address check before typing. The
-full Wayland agent workflow is still open.
+![Black NOCA Bridge dashboard with screen sharing off, session controls and a private input test](docs/images/dashboard.webp)
 
-1. [Set up a private GitHub copy and install the bridge](docs/START-HERE.md).
-2. Run `./noca-linux-bridge doctor` on your desktop. It needs no API key.
-3. Run `./noca-linux-bridge web` and open [Desktop control](http://127.0.0.1:8765/).
-4. Start with **Screen only**, approve a monitor and press **Stop**.
-   Run the [private click and typing test](docs/INSTALL.md#controller-test)
-   before considering any real desktop input.
+*I used a simulated desktop for this preview. Sharing starts only after you choose a monitor in the system dialog.*
 
-[Security](SECURITY.md) · [Test results](docs/MATRIX.md) · [Contribution rules](CONTRIBUTING.md) · [Project status](STATUS.md)
+## What worked on my setup
 
-## Browser dashboard
-
-Run `./noca-linux-bridge web` from the source folder and open
-[Desktop control](http://127.0.0.1:8765/). The server runs in your desktop
-session. Keep that terminal open. Choose `web --port 0` for a free port.
-
-- **Check setup** reads your desktop and portal capabilities.
-- **Screen only** asks KDE to share one monitor when you press **Connect**.
-  The preview stays in the connecting tab. Select a different monitor from
-  the dashboard if you have one, to avoid showing the page inside itself.
-- **Screen + devices** checks the grants KDE returns for mouse and keyboard.
-  Connect checks grants. The separate KDE demo can use real input after approval.
-- **Stop** clears the preview and ends the grant. **Reconnect** opens a new
-  chooser. Refreshing the page or closing the tab ends its preview.
-- **Run test** launches the one-click and typing proof on an isolated Xvfb
-  desktop. It needs the [controller setup](docs/INSTALL.md#controller-test).
-- **Diagnostics** shows the available features. **Activity** lists the
-  50 most recent results in memory. Press Ctrl+C in the terminal to quit.
-
-## Start here
-
-1. Download the source ZIP and extract it. Open a terminal in the extracted folder.
-2. Run `./noca-linux-bridge doctor`. It reads capabilities without opening a sharing dialog.
-3. Run `./noca-linux-bridge gui`. If Qt is missing, follow the
-   [install guide](docs/INSTALL.md). The native packages add an application menu entry.
-4. On Wayland choose **Approved monitor · frame only** and **Test**.
-   Select one monitor in the system dialog. Look for the frame dimensions.
-   **Stop** ends sharing. **Reconnect** asks again and lets you switch monitors.
-5. To see which input devices the desktop grants, choose **Automatic** and **Connect**.
-   This asks for shared-screen and remote-device access. It sends zero input.
-   Mouse and keyboard grants appear separately. If asked, approve only what you want to test.
-
-For a click and typing check, choose **Private X11 window**. It needs Xvfb
-and the separate pinned NOCA Python controller. The disposable display has a
-random challenge, a button, a counter and a text field. Three captures verify
-the target, the single click and the final phrase. [Set up the fixture](docs/INSTALL.md#controller-test).
-
-| Command | Purpose |
+| Test | What happened |
 | --- | --- |
-| `./noca-linux-bridge doctor --json` | Shareable setup report |
-| `./noca-linux-bridge connect --backend capture --once` | Read one approved monitor frame into memory and close |
-| `./noca-linux-bridge connect --backend portal` | Inspect combined grants until Ctrl+C |
-| `./noca-linux-bridge test` | Private Xvfb proof through NOCA |
-| `./noca-linux-bridge --version` | Installed bridge version |
+| Fedora KDE · Wayland | I got a live frame through PipeWire. KDE accepted a cursor move and a click on the Brave panel icon. |
+| Brave form · Wayland | The address check failed after the click. The bridge stopped before typing anything. |
+| Isolated X11 · Xvfb | NOCA clicked once, typed `noca` and verified the result in a new screenshot. |
+| Full Wayland agent run | Still open. The controller needs more information about the cursor and the focused window. |
 
-The GUI and CLI use the same Python code. Each process owns its own consent.
-The system chooser selects a single monitor. Apps cannot transfer the grant.
-A frame check is separate from a controller test, which is separate from
-running an autonomous agent. See [verified results](docs/MATRIX.md).
+I’m still testing this. [See the full desktop matrix](docs/MATRIX.md) for the difference between hardware checks and simulated tests.
 
-## For developers
+## Run it like a notebook
 
-- [Installation, source integration and rollback](docs/INSTALL.md)
-- [Wayland VM test and recovery](docs/TESTING.md)
-- [Architecture and backend interface](docs/ARCHITECTURE.md)
-- [Troubleshooting](docs/TROUBLESHOOTING.md) · [Security](SECURITY.md)
-- [Contributing](CONTRIBUTING.md) · [Status](STATUS.md) · [NVIDIA draft](docs/UPSTREAM-PR.md)
+Open a terminal in your Linux desktop session. You’ll need Git and Python 3.11 or newer. For the first run, I use these commands.
 
-See [agent prerequisites](docs/NOCA.md) and [package decisions](docs/DISTRIBUTION.md).
+```bash
+git clone https://github.com/parag25354/noca-linux-bridge.git
+cd noca-linux-bridge
+./noca-linux-bridge doctor
+./noca-bridge
+```
 
-Independent Apache-2.0 project. NVIDIA names belong to their owners.
-The patch targets the revision in [UPSTREAM](UPSTREAM).
-See [NVIDIA/NOCA](https://github.com/NVIDIA/NOCA) and
-[Wayland issue 81](https://github.com/NVIDIA/NOCA/issues/81).
+The dashboard opens in your default browser. Keep the terminal open and press **Ctrl+C** to quit. If the browser doesn’t open, follow the local URL printed in the terminal.
 
-## Local builds
+To launch it from any directory, run this once inside the project folder.
 
-The source includes [native build recipes](docs/DISTRIBUTION.md). Earlier 0.1.0 packages predate the browser and KDE updates. Use the current source for those features.
-Check the matching entry in SHA256SUMS before installation.
-See [package formats and Discover](docs/DISTRIBUTION.md) and
-[NOCA deployment requirements](docs/NOCA.md).
+```bash
+mkdir -p "$HOME/.local/bin"
+ln -s "$PWD/noca-bridge" "$HOME/.local/bin/noca-bridge"
+export PATH="$HOME/.local/bin:$PATH"
+```
 
+After that, I just run:
+
+```bash
+noca-bridge
+```
+
+The dashboard starts in black. Use the sun icon to switch to light mode. The server listens on this computer only. If port 8765 is busy, the launcher picks a free port. Use [the install guide](docs/INSTALL.md) for Fedora, Arch, Debian and Ubuntu dependencies.
+
+## What I’d try first
+
+1. **Check setup.** On KDE, look for Wayland, KWin, ScreenCast and PipeWire. This step reads capabilities without asking to share.
+2. **Screen only → Connect.** Close any private windows first. Pick one monitor in the system dialog. Check that the preview and resolution look right, then press **Stop**.
+3. **Private input test → Run test.** Set up the [pinned controller and Xvfb](docs/INSTALL.md#controller-test) first. The click and typing happen inside a disposable desktop.
+4. **Screen + devices.** Check the mouse and keyboard grants separately. The separate cursor check moves the pointer once and ends sharing.
+
+I run the dashboard and tests without an API key or a model. I used ChatGPT and LM Studio with Qwen and several other models to help me build and debug this project. For a full agent task, see [NOCA setup](docs/NOCA.md).
 
 ## Try the real KDE cursor on the Brave demo
 
-I added a separate **Select Brave and fill** button for a single KDE test.
-This uses the desktop portals and local text recognition. Brave's extension
-and Gemini are outside the input path.
+<details>
+<summary><b>Show the experimental steps</b></summary>
 
-1. Open https://formsmarts.com/registration-form-demo in Brave. Leave that
-   tab selected. Keep the address visible and the first five fields blank
-   and on screen. Use a single Brave window, 100% zoom and a visible panel.
-2. Open the dashboard in another app. Choose **Select Brave and fill**,
-   review the prompt and share one monitor with the pointer and keyboard.
-   The terminal equivalent is `./noca-linux-bridge kde-form`. If Brave is
-   already in front, add `--foreground-only` to forbid taskbar clicks.
-3. Keep hands off the keyboard and mouse. The real pointer moves to Brave,
-   clicks its panel icon, then targets First Name, Last Name, Email, Address
-   and City. The bridge checks each fictional value visually. No Submit,
-   payment, clipboard, AI call or screen file is involved. Use **Stop** or
-   KDE's sharing indicator to cancel. Inspect any partial attempt before retrying.
+This uses the real mouse and keyboard through KDE’s desktop portals. Text recognition runs locally. The test needs Pillow, NumPy, SciPy, Tesseract with English data and the installed Brave icon.
 
-The visual matcher needs Pillow, SciPy, NumPy, Tesseract with English data
-and the installed Brave icon. It expects the stock icon on an outside
-panel and clearly outlined, aligned inputs. A browser field can send edits
-to the website while you type. Only use the test on the intended demo.
+1. Open the [FormSmarts demo](https://formsmarts.com/registration-form-demo) in one Brave window at 100% zoom. Keep the address, the first five empty fields and the panel icon visible.
+2. From the dashboard in another app, choose **Select Brave and fill**. Review the prompt and approve one monitor in KDE. If the form is already in front, use `./noca-linux-bridge kde-form --foreground-only` to skip the panel click.
+3. Keep your hands off the keyboard and mouse. The bridge checks First Name, Last Name, Email, Address and City before attempting fictional entries. It never presses Submit. A website may receive edits as you type.
+
+Use **Stop** or KDE’s sharing indicator to cancel. Review any partial input before trying again. Read the [focus and privacy limits](SECURITY.md) before testing.
+
+</details>
+
+<details>
+<summary><b>Other commands I use</b></summary>
+
+| Command | What it does |
+| --- | --- |
+| `noca-bridge --no-browser` | Starts the local server and prints the URL |
+| `noca-bridge --port 0` | Asks Linux for a free port |
+| `./noca-linux-bridge gui` | Opens the Qt 6 app |
+| `./noca-linux-bridge doctor --json` | Prints a setup report for review |
+| `./noca-linux-bridge connect --backend capture --once` | Reads one approved frame in memory and closes sharing |
+| `./noca-linux-bridge test` | Runs the isolated X11 test |
+
+</details>
+
+## Project notes
+
+- [How I install, test and update it](docs/START-HERE.md) · [Build packages](docs/DISTRIBUTION.md)
+- [Test another desktop](docs/TESTING.md) · [Report a result](CONTRIBUTING.md) · [Work in progress](STATUS.md)
+- [Security](SECURITY.md) · [Apache 2.0 license](LICENSE) · [Attribution](NOTICE)
+
+I maintain this independently. The optional patch targets the [pinned upstream revision](UPSTREAM). I’m tracking [NVIDIA’s Wayland discussion](https://github.com/NVIDIA/NOCA/issues/81).

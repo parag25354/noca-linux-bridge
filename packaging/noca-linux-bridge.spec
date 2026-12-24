@@ -19,6 +19,7 @@ controller check. The optional NOCA controller is supplied separately.
 %install
 sh packaging/stage.sh "%{buildroot}"
 %files
+/usr/bin/noca-bridge
 /usr/bin/noca-linux-bridge
 /usr/share/noca-linux-bridge
 /usr/share/applications/*.desktop

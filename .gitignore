@@ -26,3 +26,6 @@ router.yaml
 *.sqlite*
 *.safetensors
 *.gguf
+
+# Reviewed dashboard fixture, generated without sharing a real desktop.
+!docs/images/dashboard.webp

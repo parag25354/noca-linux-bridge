@@ -7,9 +7,9 @@
 }
 :root.dark {
   color-scheme:dark;
-  --paper:#0d1320; --surface:#151f30; --ink:#edf2ff; --muted:#aab9d1; --line:#28374b;
-  --soft:#172338; --border:#384961; --link:#8eb3ff; --selection:#1e3154; --hover:#25334a;
-  --good:#54d4a7; --bad:#ff94a3; --shadow:none;
+  --paper:#000; --surface:#101012; --ink:#f6f6f8; --muted:#b2b4be; --line:#29292e;
+  --soft:#18181c; --border:#39393f; --blue:#305bea; --link:#93b4ff; --selection:#121e36;
+  --hover:#232328; --good:#58dfae; --bad:#ff95a5; --shadow:none;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -174,3 +174,13 @@ footer i,footer svg{width:15px;height:15px}
   nav a i,.grants i{display:none}.brand{font-size:1.05rem}.heading h1{font-size:1.39rem}
   .local{font-size:.73rem}.btn{font-size:.85rem}.grants div{gap:2px}
 }
+
+.dark header{background:#050505}
+.dark .monitor{border:1px solid var(--line);background:#000}
+.dark #canvas,.dark #frame{background:#000}
+.dark .readout{background:#0c0c0e;color:#c0c2ca}
+.dark .monitorIcon,.dark .tile,.dark .flag,.dark .topline button{background:#18181c;color:#e1e6f1;border-color:#373740}
+.dark .empty p{color:var(--muted)}
+.dark .flag.live{color:var(--good)}
+.dark #wave{opacity:.7}
+.dark #test{border-color:#405788}

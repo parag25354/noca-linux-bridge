@@ -1,47 +1,52 @@
-# My setup guide
+# How I run the bridge
 
-I keep this repo private while I test the bridge. I use one folder for
-the bridge, a separate copy of NVIDIA's controller for tests and a third
-location outside both repos for credentials. The bridge works without a
-model for every check below.
+I use one checkout for the bridge and another for NVIDIA’s controller.
+I keep credentials outside both. You can check your setup, open the
+dashboard and try the isolated controller test without a model.
 
 ## 1. Get the code
 
-Install Git, GitHub CLI and Python 3.11 or newer. On Fedora, check
-`git --version`, `gh --version` and `python3 --version`. Use a normal
-terminal inside your graphical session. If you already have the repo, skip
-the clone and open its directory.
+Open a terminal in your Linux desktop session with Git and Python 3.11+
+installed. If you already have a checkout, open its folder and skip the clone.
 
 ```bash
-gh auth login --web
-gh repo clone YOUR_GITHUB_USERNAME/noca-linux-bridge
+git clone https://github.com/parag25354/noca-linux-bridge.git
 cd noca-linux-bridge
-gh repo view --json visibility --jq .visibility
-git remote -v
 git status --short --branch
 ```
-
-Replace YOUR_GITHUB_USERNAME with the account that owns your copy.
-Expect PRIVATE. Stop if the destination or visibility is unexpected.
-To back up a clean local project for the first time, see step 6.
 
 ## 2. Check the desktop
 
 ```bash
 ./noca-linux-bridge doctor
-./noca-linux-bridge web
+./noca-bridge
 ```
 
-Open [the local dashboard](http://127.0.0.1:8765/). Keep the terminal
+Your default browser opens [the dashboard](http://127.0.0.1:8765/). Keep the terminal
 running. Use **Diagnostics** to check the desktop, compositor, portals,
 PipeWire plug-in and controller. If the port is busy, use
-`./noca-linux-bridge web --port 0` and follow the address it prints.
+`./noca-bridge --port 0` and follow the address it prints.
 
 **Fedora KDE** needs the KDE portal backend. **Arch KDE** uses the same
 session engine and different package names. Check the proposed package
 list in doctor and review [installation by distribution](INSTALL.md)
 before installing anything. If the terminal shows missing imports, activate
 your Python environment in that terminal. Start the bridge again.
+
+To run it from any directory, put a shortcut in your user bin folder.
+Run this once in the checkout and keep the project in place.
+
+```bash
+mkdir -p "$HOME/.local/bin"
+ln -s "$PWD/noca-bridge" "$HOME/.local/bin/noca-bridge"
+export PATH="$HOME/.local/bin:$PATH"
+noca-bridge --help
+```
+
+If you use a Python virtual environment, activate it before launching.
+If the shortcut already exists, check its target first. To remove it,
+unlink just the shortcut you created. For a terminal-only run use
+`noca-bridge --no-browser`. Use Ctrl+C to stop the server.
 
 ## 3. Prove sharing and isolated input separately
 
@@ -104,33 +109,31 @@ git commit -m "Describe the exact change and its test"
 ```
 
 Stage any intended new file by name after inspecting it. Never publish raw
-traces. Keep issues and pull requests in this private project. Use a feature
-branch and a private review before merging changes into main.
+traces. Only post redacted reports. Keep a security issue private and
+follow [SECURITY.md](../SECURITY.md).
 
-## 6. Push privately
+## 6. Push to your own copy
 
-For an existing origin, verify its owner and privacy first. To create a
-private copy from a local-only repo with no origin, run this once instead.
-
-```bash
-gh repo create noca-linux-bridge --private --source=. --remote=origin
-```
-
-Check the actual destination before each push.
+For a public contribution, fork the repository, clone your fork, then
+push your feature branch and open a pull request. For a **private backup**
+create an independent repository instead. From a fresh clone of this project,
+review your history and run these commands once with GitHub CLI:
 
 ```bash
+gh auth login --web
+git remote rename origin upstream
+gh repo create noca-linux-bridge-backup --private --source=. --remote=origin
 git remote get-url origin
-test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE || exit 1
-git push -u origin HEAD
-git rev-parse HEAD
-git ls-remote origin "refs/heads/$(git branch --show-current)"
 ```
 
-The two commit IDs should match. Check the private badge and access list
-on GitHub. The workflow is manual to avoid sending every push to hosted
-runners. To run CI, review the workflow and dependencies first, then choose
-**Actions → Linux bridge → Run workflow** in your own private repository.
-Only run trusted revisions. Avoid enabling repository secrets or public Pages.
+Confirm the destination is your own backup before running this block.
+
+```bash
+test "$(gh repo view --json visibility --jq .visibility)" = PRIVATE && git push -u origin HEAD
+```
+
+Choose **Actions → Linux bridge → Run workflow** to run the manual checks
+in a repository you administer. Only run revisions you trust.
 
 ## 7. Update, build or roll back
 

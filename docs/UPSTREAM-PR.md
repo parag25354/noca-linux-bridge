@@ -1,9 +1,9 @@
-# Draft for NVIDIA • local review only
+# Draft for NVIDIA • discussion draft
 
 **Proposed title** — Permit an optional, consent-bound Linux Wayland capture provider
 
 [NVIDIA contribution policy](https://github.com/NVIDIA/NOCA/blob/main/CONTRIBUTING.md)
-currently closes unsolicited external pull requests. Keep this proposal offline
+currently closes unsolicited external pull requests. Keep this proposal here
 until maintainers invite one and the project owner approves publication.
 Related discussion: [Wayland issue #81](https://github.com/NVIDIA/NOCA/issues/81).
 The issue links a Hyprland-oriented fork. PR #109 concerns Linux repaint timing.

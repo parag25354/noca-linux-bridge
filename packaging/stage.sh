@@ -6,6 +6,7 @@ root="$1/usr"
 id=io.github.noca_linux_bridge.Bridge
 app="$root/share/noca-linux-bridge"
 install -Dm755 noca-linux-bridge "$root/bin/noca-linux-bridge"
+install -Dm755 noca-bridge "$root/bin/noca-bridge"
 install -Dm644 noca_bridge/*.py -t "$app/noca_bridge"
 install -Dm644 noca_bridge/web/* -t "$app/noca_bridge/web"
 install -Dm644 LICENSE NOTICE UPSTREAM README.md patches/*.patch -t "$app"

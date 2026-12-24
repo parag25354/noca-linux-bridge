@@ -79,7 +79,9 @@ owner changes, lock status, selected compositor signals, stream errors and
 dimension changes invalidate observations. The VM checks Qt display and
 focus signals. Backends that cannot confirm unlocked status fail closed.
 Identical-resolution rearrangements may be invisible to a compositor's
-portal. Only the constrained single-screen VM test can dispatch real input.
+portal. The isolated VM test exercises controller input. The separately approved
+KDE center check and Brave demo use the live pointer. The Brave test also
+uses the live keyboard with fixed fictional samples. See [Security](../SECURITY.md).
 
 An observation belongs to one session and expires in two seconds. Each
 operation consumes it once. A timeout gets two more capture attempts. A

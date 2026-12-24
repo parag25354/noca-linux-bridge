@@ -40,16 +40,13 @@ Hold Flathub submission until a real project namespace, public sources,
 screenshots of the fixture, maintainership, issue tracker, sandbox-safe
 lock handling, verified runtime dependencies and portal tests exist.
 The native metadata, icon, desktop file and descriptions are included for
-review. A placeholder manifest that points to an unpublished repository
-would be unusable. No store listing or public repository was created.
+review. There is no store listing yet.
 
-## Metadata before publication
+## Release checks
 
-`desktop-file-validate data/*.desktop` passes. Offline AppStream validation
-reports one missing homepage. Use the actual project URL after ownership
-and publication approval. Run `appstreamcli validate --no-net data/*.xml`
-again before submitting metadata to a catalog. The source and menu launcher
-can be tested locally before there is a project homepage.
+Run `desktop-file-validate data/*.desktop` and
+`appstreamcli validate --no-net data/*.xml` before submitting metadata.
+The homepage points to the project repository.
 
 For a local release, use a generic temporary build directory outside personal
 paths. Arch embeds its build directory in .BUILDINFO. Inspect the archive and
